@@ -1,0 +1,94 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { ClipboardList, FileText, CalendarCheck, Crown, CornerDownRight } from "lucide-react";
+import { clusterNames, ranked } from "@/lib/assessment";
+import { getResults, getStudent, type Result, type Student } from "@/lib/store";
+
+export default function Dashboard() {
+  const [student, setStudent] = useState<Student | null>(null);
+  const [results, setResults] = useState<Result[]>([]);
+  const [requested, setRequested] = useState(false);
+  const [greet, setGreet] = useState("Welcome");
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage is only readable after hydration
+    setStudent(getStudent());
+    setResults(getResults());
+    const h = new Date().getHours(); // client-only: avoids server/client time mismatch
+    setGreet(h < 12 ? "Good Morning" : h < 17 ? "Good Afternoon" : "Good Evening");
+  }, []);
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="font-hand text-[24px]">Student Dashboard</p>
+          <h1 className="text-[36px] font-bold md:text-[48px]">
+            Hi {student?.name.split(" ")[0] ?? "there"}! {greet}!
+          </h1>
+          <p className="text-muted">{student ? `Class ${student.cls} · ${student.school}` : "Log in to save your progress."}</p>
+        </div>
+        <Link href="/career/assessment" className="inline-flex items-center gap-2 rounded-[4px] bg-yellow px-5 py-3.5 font-medium">
+          <CornerDownRight className="size-4" /> {results.length ? "Retake Assessment" : "Start Assessment"}
+        </Link>
+      </div>
+
+      <div className="mt-10 grid gap-5 md:grid-cols-3">
+        <div className="rounded-[4px] bg-green p-6">
+          <ClipboardList className="size-8" strokeWidth={1.5} />
+          <p className="mt-6 text-[40px] font-bold">{results.length}</p>
+          <p>Assessments taken</p>
+        </div>
+        <div className="rounded-[4px] bg-blue p-6">
+          <FileText className="size-8" strokeWidth={1.5} />
+          <p className="mt-6 text-[22px] leading-tight font-semibold">{results[0] ? clusterNames[ranked(results[0].scores)[0][0]] : "—"}</p>
+          <p className="mt-1">Top interest area</p>
+        </div>
+        <div className="rounded-[4px] bg-pink p-6">
+          <Crown className="size-8" strokeWidth={1.5} />
+          <p className="mt-6 text-[22px] font-semibold">Free Plan</p>
+          <Link href="/career#plans" className="mt-1 inline-block underline">
+            Upgrade to Premium
+          </Link>
+        </div>
+      </div>
+
+      <div className="mt-8 grid gap-5 lg:grid-cols-[1.5fr_1fr]">
+        <section className="rounded-[10px] border border-line p-6">
+          <h2 className="text-[24px] font-semibold">Assessment History & Reports</h2>
+          {results.length ? (
+            <ul className="mt-4 divide-y divide-line">
+              {results.map((r) => (
+                <li key={r.date} className="flex items-center justify-between gap-4 py-4">
+                  <div>
+                    <p className="font-medium">{new Date(r.date).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</p>
+                    <p className="text-[14px] text-muted">Top: {clusterNames[ranked(r.scores)[0][0]]}</p>
+                  </div>
+                  <Link href="/career/report" className="rounded-full bg-cream px-4 py-2 text-[14px] font-medium">
+                    View Report
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-4 text-muted">No assessments yet. Take your first one — it takes about 10 minutes.</p>
+          )}
+        </section>
+        <section className="rounded-[10px] bg-cream p-6">
+          <CalendarCheck className="size-8" strokeWidth={1.5} />
+          <h2 className="mt-4 text-[24px] font-semibold">1-to-1 Counselling</h2>
+          <p className="mt-2 text-[#484848]">Talk to a career counsellor about your report and next steps.</p>
+          <button
+            onClick={() => setRequested(true)}
+            disabled={requested}
+            className="mt-6 inline-flex items-center gap-2 rounded-[4px] bg-ink px-5 py-3 font-medium text-white disabled:opacity-60"
+          >
+            <CornerDownRight className="size-4" /> {requested ? "Request sent ✓" : "Request a Session"}
+          </button>
+        </section>
+      </div>
+    </div>
+  );
+}

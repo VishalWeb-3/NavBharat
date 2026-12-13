@@ -1,26 +1,101 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-bricolage), sans-serif;
+  --font-hand: var(--font-hand), cursive;
+  --color-ink: #121212;
+  --color-muted: #717171;
+  --color-line: #e8e8e8;
+  --color-yellow: #ffde7b;
+  --color-green: #2eb67d;
+  --color-blue: #36c5f0;
+  --color-pink: #ffa8f2;
+  --color-cream: #f5f0de;
+  --color-mint: #bdedd9;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html {
+  scroll-behavior: smooth;
+}
+body {
+  @apply bg-white text-ink font-sans antialiased;
+  letter-spacing: -0.02em;
+}
+h1,
+h2,
+h3,
+h4 {
+  letter-spacing: -0.03em;
+}
+
+/* Faint rounded-square grid used behind hero and coloured sections */
+.grid-bg {
+  background-image:
+    linear-gradient(to right, rgb(0 0 0 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(0 0 0 / 0.045) 1px, transparent 1px);
+  background-size: 54px 54px;
+}
+.grid-fade {
+  mask-image: radial-gradient(ellipse at center, transparent 25%, #000 75%);
+}
+
+/* Checkered progress bars in the stats section */
+.checker {
+  background-image: conic-gradient(
+    var(--c, #2eb67d) 25%,
+    transparent 0 50%,
+    var(--c, #2eb67d) 0 75%,
+    transparent 0
+  );
+  background-size: 16px 16px;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee {
+  animation: marquee 30s linear infinite;
+}
+.marquee:hover {
+  animation-play-state: paused;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Elements animated by GSAP start hidden only when JS is running */
+.js [data-reveal],
+.js [data-hero] > * {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    animation: none;
+  }
+  .js [data-reveal],
+  .js [data-hero] > * {
+    opacity: 1;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
 }
