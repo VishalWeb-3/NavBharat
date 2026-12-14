@@ -29,9 +29,9 @@ npm run build
 | `PAYLOAD_SECRET` | Worker secret | long random string |
 | `ADMIN_EMAIL` | Worker secret | the only email allowed to create the first admin account |
 | `TURNSTILE_SECRET_KEY` | Worker secret | from Cloudflare → Turnstile |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Build variable | from Cloudflare → Turnstile (public) |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | `.env.production` (committed) | from Cloudflare → Turnstile (public) |
 
-Locally, put the two secrets in `.env` (gitignored). Turnstile's test secret `1x0000000000000000000000000000000AA` always passes; without a site key the form uses the matching test key.
+Locally, put the secrets in `.env.development` (gitignored; a plain `.env` would get bundled into the Worker). The public site key lives in `.env.production`, which is committed. Turnstile's test secret `1x0000000000000000000000000000000AA` always passes; without a site key the form uses the matching test key.
 
 ### Commands
 
@@ -40,7 +40,7 @@ npx wrangler d1 migrations apply D1 --local   # once, and after new migrations
 npm run dev                                   # http://localhost:3000, admin at /admin
 npm run typecheck && npm run lint && npm test
 npm run generate:types                        # after changing collections or wrangler.jsonc
-npm run deploy                                # applies remote migrations, then builds and deploys
+npm run deploy                                # builds, applies remote migrations, then deploys
 ```
 
 The Worker is ~4 MB gzipped, so it needs the Workers Paid plan (free plan limit is 3 MB).
