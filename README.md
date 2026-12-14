@@ -19,7 +19,7 @@ npm run build
 
 - **Admin panel:** `/admin` (Payload). The first account must use `ADMIN_EMAIL` and is always an Administrator; add Counsellors and Content Managers from **Users**.
   - Administrator: everything. Counsellor: read and update enquiries. Content Manager: no enquiry access (content collections come later).
-- **Admission enquiries:** the public form posts to `/api/enquire`, which checks Cloudflare Turnstile and saves to D1 with status `New enquiry`.
+- **Admission enquiries:** the public form posts to `/api/enquire`, which checks Cloudflare Turnstile, saves to D1 with status `New enquiry`, then emails `ADMISSIONS_EMAIL` through Resend. A failed email is logged; the enquiry is still saved.
 - **Database changes:** SQL files in `migrations/`, applied with Wrangler. To make one: change the Payload collection, run `npx payload migrate:create tmp` to see the SQL Payload expects, copy only the new statements into the next numbered `.sql` file, and delete the generated `tmp` files.
 
 ### Secrets and settings
@@ -29,6 +29,9 @@ npm run build
 | `PAYLOAD_SECRET` | Worker secret | long random string |
 | `ADMIN_EMAIL` | Worker secret | the only email allowed to create the first admin account |
 | `TURNSTILE_SECRET_KEY` | Worker secret | from Cloudflare → Turnstile |
+| `RESEND_API_KEY` | Worker secret | Resend → API Keys (Sending access) |
+| `ADMISSIONS_EMAIL` | Worker secret | who gets new-enquiry emails; comma-separate several |
+| `EMAIL_FROM` | Worker secret, optional | e.g. `Nav Bharat Gurukul <admissions@yourdomain>` once the domain is verified in Resend |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | `.env.production` (committed) | from Cloudflare → Turnstile (public) |
 
 Locally, put the secrets in `.env.development` (gitignored; a plain `.env` would get bundled into the Worker). The public site key lives in `.env.production`, which is committed. Turnstile's test secret `1x0000000000000000000000000000000AA` always passes; without a site key the form uses the matching test key.
