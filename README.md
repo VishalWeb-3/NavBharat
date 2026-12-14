@@ -15,8 +15,34 @@ npm run build
 - Career assessment questions, scoring and careers: `src/lib/assessment.ts`
 - Page animations (data-attribute driven): `src/components/Animations.tsx`
 
-Admissions enquiries are saved through Payload to the `D1` binding. Before deploying to Cloudflare, configure the Worker secret `PAYLOAD_SECRET` and apply the checked-in migrations with `npx wrangler d1 migrations apply D1 --remote`.
+## Backend (Cloudflare Workers + D1 + Payload)
 
-For local enquiries, set a development-only `PAYLOAD_SECRET` in `.dev.vars` and run `npx wrangler d1 migrations apply D1 --local` before `npm run dev`.
+- **Admin panel:** `/admin` (Payload). The first account must use `ADMIN_EMAIL` and is always an Administrator; add Counsellors and Content Managers from **Users**.
+  - Administrator: everything. Counsellor: read and update enquiries. Content Manager: no enquiry access (content collections come later).
+- **Admission enquiries:** the public form posts to `/api/enquire`, which checks Cloudflare Turnstile and saves to D1 with status `New enquiry`.
+- **Database changes:** SQL files in `migrations/`, applied with Wrangler. To make one: change the Payload collection, run `npx payload migrate:create tmp` to see the SQL Payload expects, copy only the new statements into the next numbered `.sql` file, and delete the generated `tmp` files.
 
-Student accounts, assessment storage, and payments still use the frontend prototype. Search for `shortcut:` comments for the hand-off points.
+### Secrets and settings
+
+| Name | Where | Value |
+| --- | --- | --- |
+| `PAYLOAD_SECRET` | Worker secret | long random string |
+| `ADMIN_EMAIL` | Worker secret | the only email allowed to create the first admin account |
+| `TURNSTILE_SECRET_KEY` | Worker secret | from Cloudflare → Turnstile |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Build variable | from Cloudflare → Turnstile (public) |
+
+Locally, put the two secrets in `.env` (gitignored). Turnstile's test secret `1x0000000000000000000000000000000AA` always passes; without a site key the form uses the matching test key.
+
+### Commands
+
+```bash
+npx wrangler d1 migrations apply D1 --local   # once, and after new migrations
+npm run dev                                   # http://localhost:3000, admin at /admin
+npm run typecheck && npm run lint && npm test
+npm run generate:types                        # after changing collections or wrangler.jsonc
+npm run deploy                                # applies remote migrations, then builds and deploys
+```
+
+The Worker is ~4 MB gzipped, so it needs the Workers Paid plan (free plan limit is 3 MB).
+
+Student accounts, assessment storage and payments still use the frontend prototype. Search for `shortcut:` comments for the hand-off points.

@@ -158,7 +158,7 @@ export function AboutStats() {
               <div className="relative mt-8 h-12">
                 <div className="checker absolute inset-0 opacity-30" />
                 <div data-bar={s.value} className="checker absolute inset-y-0 left-0" style={{ width: `${s.value}%` }}>
-                  <img src={s.image} alt="" className="absolute -top-6 right-0 size-24 translate-x-1/2 rounded-[4px] object-cover shadow-lg" />
+                  <img src={s.image} alt="" loading="lazy" className="absolute -top-6 right-0 size-24 translate-x-1/2 rounded-[4px] object-cover shadow-lg" />
                 </div>
               </div>
             </div>
@@ -204,7 +204,7 @@ export function CourseCard({
       </div>
       <div className="mt-6 grid gap-5 sm:grid-cols-[180px_1fr]">
         <div className="aspect-square overflow-hidden rounded-[6px]">
-          <img src={image} alt="" className="size-full object-cover transition duration-700 group-hover:scale-110" />
+          <img src={image} alt="" loading="lazy" className="size-full object-cover transition duration-700 group-hover:scale-110" />
         </div>
         <div className="flex flex-col">
           <h3 className="text-[26px] leading-tight font-semibold">{title}</h3>
@@ -312,7 +312,7 @@ export function DashboardMock() {
             ))}
           </nav>
           <div className="mt-auto flex items-center gap-2 pt-20 text-[14px] font-medium">
-            <img src={people[1]} alt="" className="size-8 rounded-full object-cover" /> Aarav Sharma
+            <img src={people[1]} alt="" loading="lazy" className="size-8 rounded-full object-cover" /> Aarav Sharma
           </div>
         </aside>
         <div className="bg-cream p-5 md:p-7">
@@ -352,7 +352,7 @@ export function DashboardMock() {
               { t: "Defence Officer (NDA)", m: 88, tags: [["Defence", "green"], ["Leadership", "pink"]], img: img.track },
             ].map((c) => (
               <div key={c.t} className="flex gap-4 rounded-[8px] bg-white p-4">
-                <img src={c.img} alt="" className="size-24 shrink-0 rounded-[6px] object-cover" />
+                <img src={c.img} alt="" loading="lazy" className="size-24 shrink-0 rounded-[6px] object-cover" />
                 <div className="min-w-0">
                   <div className="flex flex-wrap gap-1.5">
                     {(c.tags as [string, Tone][]).map(([t, tone]) => (
@@ -450,7 +450,7 @@ export function Facilities({ withImages = false }: { withImages?: boolean }) {
           const Icon = facilityIcons[f.icon as keyof typeof facilityIcons];
           return (
             <div key={f.title} data-reveal className={`overflow-hidden rounded-[4px] ${toneBg[f.tone]}`}>
-              {withImages && <img src={f.image} alt={f.title} className="aspect-[16/10] w-full object-cover" />}
+              {withImages && <img src={f.image} alt={f.title} loading="lazy" className="aspect-[16/10] w-full object-cover" />}
               <div className="p-7">
                 <Icon className="size-11" strokeWidth={1.4} />
                 <h3 className="mt-10 text-[24px] font-semibold">{f.title}</h3>
@@ -490,7 +490,7 @@ export function Testimonials() {
         >
           {testimonials.map((t) => (
             <figure key={t.name} className="group relative aspect-[4/5] w-[78vw] shrink-0 snap-start overflow-hidden rounded-[4px] sm:w-[300px]">
-              <img src={t.image} alt={t.name} className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105" />
+              <img src={t.image} alt={t.name} loading="lazy" className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105" />
               <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/85 via-black/40 to-transparent p-5 text-white transition duration-500 md:translate-y-6 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100">
                 <blockquote className="text-[17px] leading-snug">&ldquo;{t.quote}&rdquo;</blockquote>
                 <figcaption className="mt-4">
@@ -559,7 +559,7 @@ export function Articles() {
         {articles.map((a) => (
           <article key={a.title} data-reveal className="group">
             <div className="overflow-hidden rounded-[4px]">
-              <img src={a.image} alt="" className="aspect-[4/3] w-full object-cover transition duration-700 group-hover:scale-105" />
+              <img src={a.image} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover transition duration-700 group-hover:scale-105" />
             </div>
             <div className="mt-4 flex items-center gap-3 text-[15px] text-muted">
               <Tag tone="yellow">{a.tag}</Tag>

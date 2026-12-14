@@ -15,7 +15,6 @@ export const img = {
   campus3: u("1607237138185-eedd9c632b0b", 1400),
   graduation: u("1541339907198-e08756dedf3f"),
   hostel: u("1555854877-bab0e564b8d5"),
-  dining: u("1567521464027-f127ff144326"),
   cafeteria: u("1555396273-367ea4eb4db5"),
   track: u("1461896836934-ffe607ba8211"),
   football: u("1574629810360-7efbbe195018"),
@@ -26,12 +25,9 @@ export const img = {
   studentGirl: u("1596495578065-6e0763fa1178"),
   studentBook: u("1544717305-2782549b5136"),
   books: u("1497633762265-9d179a990aa6"),
-  apple: u("1503676260728-1c00da094a0b"),
   desk: u("1488190211105-8b0e65b80b4e"),
-  loveLearn: u("1546410531-bb4caa6b424d"),
   classStudents: u("1571260899304-425eee4c7efc"),
   friends: u("1529156069898-49953e39b3ac"),
-  tablet: u("1427751840561-9852520f8ce8"),
   vr: u("1622979135225-d2ba269cf1ac"),
   cycling: u("1517649763962-0c623066013b"),
 };
@@ -48,7 +44,6 @@ export const people = [
 
 export const site = {
   name: "Nav Bharat Gurukul",
-  short: "NBG",
   phone: "+91 98765 43210",
   whatsapp: "919876543210",
   email: "admissions@navbharatgurukul.in",

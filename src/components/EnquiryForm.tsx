@@ -4,11 +4,13 @@ import { useState, type FormEvent } from "react";
 import { CheckCircle2, CornerDownRight } from "lucide-react";
 import { currentClasses, interestedClasses, programmes, residentialOptions } from "@/lib/enquiries";
 import { Field, inputCls } from "./ui";
+import Turnstile from "./Turnstile";
 
 export default function EnquiryForm({ full = false }: { full?: boolean }) {
   const [sent, setSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0); // bumps to remount Turnstile: each token works once
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -17,7 +19,7 @@ export default function EnquiryForm({ full = false }: { full?: boolean }) {
     setError("");
     setSubmitting(true);
     try {
-      const response = await fetch("/api/enquiries", {
+      const response = await fetch("/api/enquire", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(data),
@@ -27,9 +29,11 @@ export default function EnquiryForm({ full = false }: { full?: boolean }) {
       } else {
         const result = await response.json();
         setError(result.error || "Your enquiry could not be saved. Please try again.");
+        setAttempt((n) => n + 1);
       }
     } catch {
       setError("Your enquiry could not be saved. Please try again.");
+      setAttempt((n) => n + 1);
     } finally {
       setSubmitting(false);
     }
@@ -106,6 +110,7 @@ export default function EnquiryForm({ full = false }: { full?: boolean }) {
           </div>
         </>
       )}
+      <Turnstile key={attempt} />
       {error && <p role="alert" className="text-sm text-red-700 sm:col-span-2">{error}</p>}
       <button disabled={submitting} className="mt-2 inline-flex items-center justify-center gap-2.5 rounded-[4px] bg-ink px-5 py-4 font-medium text-white transition hover:-translate-y-0.5 disabled:opacity-60 sm:col-span-2">
         <CornerDownRight className="size-4" /> {submitting ? "Submitting…" : "Submit Enquiry"}

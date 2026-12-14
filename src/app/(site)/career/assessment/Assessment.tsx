@@ -31,7 +31,11 @@ export default function Assessment() {
         <p className="mt-3 text-muted">Questions adapt to your stage of education.</p>
         <div className="mt-10 flex flex-wrap justify-center gap-3">
           {[8, 9, 10, 11, 12].map((c) => (
-            <button key={c} onClick={() => setCls(c)} className="size-24 rounded-[6px] border border-line bg-white text-[28px] font-bold transition hover:-translate-y-1 hover:bg-yellow">
+            <button key={c} onClick={() => {
+                setCls(c);
+                setAnswers({});
+                setI(0);
+              }} className="size-24 rounded-[6px] border border-line bg-white text-[28px] font-bold transition hover:-translate-y-1 hover:bg-yellow">
               {c}
             </button>
           ))}
@@ -41,7 +45,7 @@ export default function Assessment() {
 
   const pick = (v: number) => {
     setAnswers((a) => ({ ...a, [q.id]: v }));
-    if (i < qs.length - 1) setTimeout(() => setI(i + 1), 250);
+    if (i < qs.length - 1) setTimeout(() => setI((cur) => (cur === i ? i + 1 : cur)), 250);
   };
 
   const finish = () => {
