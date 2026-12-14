@@ -18,6 +18,8 @@ const cloudflare = isCLI || !isProduction ? await getCloudflareContextFromWrangl
 export default buildConfig({
   secret: process.env.PAYLOAD_SECRET || "",
   admin: { user: users.slug, importMap: { baseDir: path.resolve(dirname) }, meta: { titleSuffix: " · Nav Bharat Gurukul" } },
+  // Workers cap PBKDF2 at 100,000 iterations; Payload's 600,000 default fails there with a 500.
+  auth: { passwordHashIterations: 100000 },
   graphQL: { disable: true },
   typescript: { outputFile: path.resolve(dirname, "payload-types.ts") },
   collections: [users, enquiries],
