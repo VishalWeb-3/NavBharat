@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Phone, MessageCircle, Mail, MapPin, CornerDownRight } from "lucide-react";
+import { Phone, MessageCircle, Mail, MapPin } from "lucide-react";
 import { site } from "@/lib/content";
 import { container } from "./ui";
 
@@ -15,14 +15,8 @@ export default function Footer() {
     <footer className="bg-yellow pt-20 pb-8">
       <div className={`${container} grid gap-12 lg:grid-cols-[1.1fr_1.6fr]`}>
         <div>
-          <h2 className="text-[32px] font-bold">Stay Updated</h2>
-          <form className="mt-6 flex max-w-md gap-2" action="/contact">
-            <input type="email" required placeholder="yourname@gmail.com" aria-label="Email" className="min-w-0 flex-1 rounded-[4px] bg-white px-4 py-3 outline-none focus:ring-2 focus:ring-ink" />
-            <button className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 font-medium text-white">
-              <CornerDownRight className="size-4" /> Subscribe
-            </button>
-          </form>
-          <div className="mt-10 space-y-3 text-[16px]">
+          <h2 className="text-[32px] font-bold">Get in Touch</h2>
+          <div className="mt-6 space-y-3 text-[16px]">
             <a href={`tel:${site.phone.replace(/\s/g, "")}`} className="flex items-center gap-3 hover:underline">
               <Phone className="size-4" /> {site.phone}
             </a>

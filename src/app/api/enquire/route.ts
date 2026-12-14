@@ -1,12 +1,15 @@
-import { getCloudflareContext } from "@opennextjs/cloudflare";
+import config from "@payload-config";
 import { getPayload, ValidationError } from "payload";
-import { createPayloadConfig } from "@/payload.config";
+import type { Enquiry } from "@/payload-types";
 
-declare global {
-  interface CloudflareEnv {
-    D1?: Parameters<typeof createPayloadConfig>[0];
-    PAYLOAD_SECRET?: string;
-  }
+/** Cloudflare Turnstile: proves a browser (not a script) sent the form. Tokens are single-use. */
+async function isHuman(token: string, ip: string | null) {
+  const body = new FormData();
+  body.append("secret", process.env.TURNSTILE_SECRET_KEY!);
+  body.append("response", token);
+  if (ip) body.append("remoteip", ip);
+  const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body });
+  return res.ok && ((await res.json()) as { success?: boolean }).success === true;
 }
 
 export async function POST(request: Request) {
@@ -36,24 +39,28 @@ export async function POST(request: Request) {
   const input = fields as Record<string, unknown>;
   const read = (key: string) => typeof input[key] === "string" ? input[key].trim() : "";
   const data = {
+    status: "new" as const,
     student: read("student"),
     parent: read("parent"),
     mobile: read("mobile"),
-    current: read("current"),
-    interested: read("interested"),
-    programme: read("programme"),
+    // Payload rejects values outside each select's options, so these casts are checked at save time.
+    current: read("current") as Enquiry["current"],
+    interested: read("interested") as Enquiry["interested"],
+    programme: read("programme") as Enquiry["programme"],
     performance: read("performance") || undefined,
-    residential: read("residential") || undefined,
+    residential: (read("residential") || undefined) as Enquiry["residential"],
     message: read("message") || undefined,
   };
 
   try {
-    const { env } = getCloudflareContext();
-    if (!env.D1 || !env.PAYLOAD_SECRET) {
+    if (!process.env.PAYLOAD_SECRET || !process.env.TURNSTILE_SECRET_KEY) {
       return Response.json({ error: "Enquiries are temporarily unavailable. Please try again later." }, { status: 503 });
     }
+    if (!(await isHuman(read("cf-turnstile-response"), request.headers.get("cf-connecting-ip")))) {
+      return Response.json({ error: "Please complete the security check and try again." }, { status: 403 });
+    }
 
-    const payload = await getPayload({ config: createPayloadConfig(env.D1, env.PAYLOAD_SECRET) });
+    const payload = await getPayload({ config });
     await payload.create({ collection: "enquiries", data, overrideAccess: true });
     return Response.json({ ok: true }, { status: 201 });
   } catch (error) {

@@ -7,6 +7,9 @@ if (process.env.NODE_ENV === "development") {
 }
 
 const nextConfig: NextConfig = {
+  // The site and the Payload admin have separate root layouts, so unmatched URLs need app/global-not-found.tsx.
+  // cpus: 1 because each build worker opens the local D1 through Wrangler, and parallel workers lock each other out.
+  experimental: { globalNotFound: true, cpus: 1 },
   turbopack: {
     rules: {
       "*.css": {
