@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "navbharat",
+  "account_id": "0d6fcfde46680d7276d1f7b5ec6d2267",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-08",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "build": { "command": "npx opennextjs-cloudflare build" },
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "images": { "binding": "IMAGES" },
+  "services": [
+    { "binding": "WORKER_SELF_REFERENCE", "service": "navbharat" }
+  ],
+  "d1_databases": [
+    {
+      "binding": "D1",
+      "database_name": "navbharat-db",
+      "database_id": "32d35703-f8e9-42ab-8733-9507f9d7e629"
+    }
+  ],
+  "observability": { "enabled": true },
+  "previews": {}
+}

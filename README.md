@@ -15,4 +15,8 @@ npm run build
 - Career assessment questions, scoring and careers: `src/lib/assessment.ts`
 - Page animations (data-attribute driven): `src/components/Animations.tsx`
 
-Backend (Payload CMS, database, auth, payments) is not wired yet — search for `shortcut:` comments for the hand-off points.
+Admissions enquiries are saved through Payload to the `D1` binding. Before deploying to Cloudflare, configure the Worker secret `PAYLOAD_SECRET` and apply the checked-in migrations with `npx wrangler d1 migrations apply D1 --remote`.
+
+For local enquiries, set a development-only `PAYLOAD_SECRET` in `.dev.vars` and run `npx wrangler d1 migrations apply D1 --local` before `npm run dev`.
+
+Student accounts, assessment storage, and payments still use the frontend prototype. Search for `shortcut:` comments for the hand-off points.
