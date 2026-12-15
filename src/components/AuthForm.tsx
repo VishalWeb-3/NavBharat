@@ -5,28 +5,32 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CornerDownRight } from "lucide-react";
 import { Field, inputCls } from "./ui";
-import { getStudent, saveStudent } from "@/lib/store";
+import { login, register } from "@/lib/store";
+import Turnstile from "./Turnstile";
 
-// shortcut: no real auth — saves the profile locally and redirects. Replace with Payload auth + MSG91 OTP.
+// shortcut: password only; the OTP option returns once an SMS provider (MSG91 + DLT) is chosen.
 export default function AuthForm({ mode }: { mode: "login" | "register" }) {
   const router = useRouter();
-  const [otp, setOtp] = useState(false);
-  const [otpSent, setOtpSent] = useState(false);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [attempt, setAttempt] = useState(0); // remounts Turnstile: each token works once
 
-  const submit = (e: React.FormEvent<HTMLFormElement>) => {
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (otp && !otpSent) return setOtpSent(true);
-    const f = new FormData(e.currentTarget);
-    if (mode === "register")
-      saveStudent({
-        name: String(f.get("name")),
-        cls: Number(f.get("cls")),
-        school: String(f.get("school")),
-        email: String(f.get("email")),
-        mobile: String(f.get("mobile")),
-      });
-    else if (!getStudent()) saveStudent({ name: "Student", cls: 10, school: "—", email: String(f.get("email") ?? ""), mobile: String(f.get("mobile") ?? "") });
-    router.push("/career/dashboard");
+    const fields = Object.fromEntries(new FormData(e.currentTarget));
+    setBusy(true);
+    setError("");
+    try {
+      if (mode === "register") await register(fields);
+      else await login(String(fields.mobile), String(fields.password));
+      // ?next= only ever holds a path on this site.
+      const next = new URLSearchParams(window.location.search).get("next");
+      router.push(next?.startsWith("/") && !next.startsWith("//") ? next : "/career/dashboard");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+      setAttempt((n) => n + 1);
+      setBusy(false);
+    }
   };
 
   return (
@@ -59,40 +63,22 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
         </>
       )}
 
-      <div className="flex rounded-full bg-cream p-1 text-[15px] font-medium">
-        {["Password", "OTP"].map((t, i) => (
-          <button
-            type="button"
-            key={t}
-            onClick={() => {
-              setOtp(!!i);
-              setOtpSent(false);
-            }}
-            className={`flex-1 rounded-full py-2 transition ${otp === !!i ? "bg-white shadow-sm" : ""}`}
-          >
-            {t}
-          </button>
-        ))}
-      </div>
-
       <Field label="Mobile number *">
-        <input required name="mobile" type="tel" pattern="[6-9][0-9]{9}" title="10-digit Indian mobile number" className={inputCls} />
+        <input required name="mobile" type="tel" autoComplete="tel-national" pattern="[6-9][0-9]{9}" title="10-digit Indian mobile number" className={inputCls} />
       </Field>
-      {otp ? (
-        otpSent && (
-          <Field label="Enter OTP *">
-            <input required inputMode="numeric" pattern="[0-9]{6}" title="6-digit OTP" className={inputCls} autoComplete="one-time-code" />
-          </Field>
-        )
-      ) : (
-        <Field label="Password *">
-          <input required type="password" name="password" minLength={8} className={inputCls} autoComplete={mode === "login" ? "current-password" : "new-password"} />
-        </Field>
+      <Field label="Password *">
+        <input required type="password" name="password" minLength={8} className={inputCls} autoComplete={mode === "login" ? "current-password" : "new-password"} />
+      </Field>
+      {mode === "register" && <Turnstile key={attempt} />}
+      {error && (
+        <p role="alert" className="rounded-[4px] bg-pink px-4 py-3 text-[15px]">
+          {error}
+        </p>
       )}
 
-      <button className="mt-2 inline-flex items-center justify-center gap-2.5 rounded-[4px] bg-ink px-5 py-4 font-medium text-white transition hover:-translate-y-0.5">
+      <button disabled={busy} className="mt-2 disabled:opacity-60 inline-flex items-center justify-center gap-2.5 rounded-[4px] bg-ink px-5 py-4 font-medium text-white transition hover:-translate-y-0.5">
         <CornerDownRight className="size-4" />
-        {otp && !otpSent ? "Send OTP" : mode === "login" ? "Log In" : "Create Account"}
+        {busy ? "Please wait…" : mode === "login" ? "Log In" : "Create Account"}
       </button>
       <p className="text-center text-[15px] text-muted">
         {mode === "login" ? "New here? " : "Already registered? "}

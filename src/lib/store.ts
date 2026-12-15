@@ -1,18 +1,46 @@
-// shortcut: browser localStorage stands in for the database until auth + Payload are wired up.
-import type { Cluster } from "./assessment";
+// Browser-side calls to the student API. Payload's login sets an HTTP-only cookie, so these need no token handling.
+import type { Answers, Cluster } from "./assessment";
 
-export type Student = { name: string; cls: number; school: string; email: string; mobile: string };
-export type Result = { date: string; cls: number; scores: Record<Cluster, number> };
+export type Student = { id: number; name: string; cls: number; school: string; email: string; username: string };
+export type Result = { id: number; createdAt: string; cls: number; scores: Record<Cluster, number> };
 
-const read = <T,>(k: string, fallback: T): T => {
-  try {
-    return JSON.parse(localStorage.getItem(k) ?? "") as T;
-  } catch {
-    return fallback;
-  }
+const json = { "Content-Type": "application/json" };
+const errorOf = async (res: Response) => {
+  const body = (await res.json().catch(() => ({}))) as { error?: string; errors?: { message: string }[] };
+  return body.error ?? body.errors?.[0]?.message ?? "Something went wrong. Please try again.";
 };
 
-export const getStudent = () => read<Student | null>("nbg-student", null);
-export const saveStudent = (s: Student) => localStorage.setItem("nbg-student", JSON.stringify(s));
-export const getResults = () => read<Result[]>("nbg-results", []);
-export const addResult = (r: Result) => localStorage.setItem("nbg-results", JSON.stringify([r, ...getResults()]));
+/** The logged-in student, or null. */
+export async function getStudent(): Promise<Student | null> {
+  const res = await fetch("/api/students/me");
+  return res.ok ? (((await res.json()) as { user: Student | null }).user ?? null) : null;
+}
+
+/** The logged-in student's results, newest first ([] when logged out). */
+export async function getResults(): Promise<Result[]> {
+  // shortcut: newest 50 only; add paging if a student ever takes more.
+  const res = await fetch("/api/assessment-results?sort=-createdAt&limit=50&depth=0");
+  return res.ok ? ((await res.json()) as { docs: Result[] }).docs : [];
+}
+
+/** Sends answers; the server scores them. Returns the saved result's id. */
+export async function saveResult(answers: Answers): Promise<number> {
+  const res = await fetch("/api/assessment-results?depth=0", { method: "POST", headers: json, body: JSON.stringify({ answers }) });
+  if (!res.ok) throw new Error(await errorOf(res));
+  return ((await res.json()) as { doc: Result }).doc.id;
+}
+
+/** Logs in with mobile number and password. Throws with a message to show on failure. */
+export async function login(mobile: string, password: string) {
+  const res = await fetch("/api/students/login", { method: "POST", headers: json, body: JSON.stringify({ username: mobile, password }) });
+  if (!res.ok) throw new Error(res.status === 401 ? "Wrong mobile number or password." : await errorOf(res));
+}
+
+/** Creates the account (with the form's Turnstile token), then logs in. */
+export async function register(fields: Record<string, FormDataEntryValue>) {
+  const res = await fetch("/api/register", { method: "POST", headers: json, body: JSON.stringify(fields) });
+  if (!res.ok) throw new Error(await errorOf(res));
+  await login(String(fields.mobile), String(fields.password));
+}
+
+export const logout = () => fetch("/api/students/logout", { method: "POST" });

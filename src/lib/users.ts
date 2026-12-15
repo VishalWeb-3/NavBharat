@@ -7,14 +7,16 @@ export const roles = [
 ] as const;
 export type Role = (typeof roles)[number]["value"];
 
-type WithRole = { user?: { role?: string | null } | null };
+// Students log in too, so every staff check confirms the account is from the staff collection first.
+type WithRole = { user?: { collection?: string; role?: string | null } | null };
 export const hasRole =
   (...allowed: Role[]) =>
   ({ req }: { req: WithRole }) =>
-    allowed.includes(req.user?.role as Role);
+    req.user?.collection === "users" && allowed.includes(req.user.role as Role);
 const isAdmin = hasRole("administrator");
 
-// Staff accounts for the admin panel. Students get their own collection in Phase B.
+// Staff accounts for the admin panel. Students live in their own collection (students.ts).
+const isSelf: Access = ({ req }) => (req.user?.collection === "users" ? { id: { equals: req.user.id } } : false);
 export const users: CollectionConfig = {
   slug: "users",
   auth: true,
@@ -22,8 +24,8 @@ export const users: CollectionConfig = {
   access: {
     create: isAdmin,
     delete: isAdmin,
-    read: (({ req }) => isAdmin({ req }) || (req.user ? { id: { equals: req.user.id } } : false)) as Access,
-    update: (({ req }) => isAdmin({ req }) || (req.user ? { id: { equals: req.user.id } } : false)) as Access,
+    read: (args) => isAdmin(args) || isSelf(args),
+    update: (args) => isAdmin(args) || isSelf(args),
   },
   hooks: {
     // Only the first-user signup can create without a logged-in admin, so that account always becomes the administrator.

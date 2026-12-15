@@ -8,7 +8,8 @@ import { getResults, getStudent, type Result, type Student } from "@/lib/store";
 import { Tag } from "@/components/ui";
 
 const sample: Result = {
-  date: "2026-12-01T00:00:00Z",
+  id: 0,
+  createdAt: "2026-12-01T00:00:00Z",
   cls: 10,
   scores: { engineering: 86, defence: 72, research: 64, creative: 48, business: 40, medicine: 35, law: 30, education: 28 },
 };
@@ -18,10 +19,13 @@ export default function Report() {
   const [res, setRes] = useState<Result | null>(null);
   const [student, setStudent] = useState<Student | null>(null);
 
+  // Logged out, or no results yet: show the sample so visitors can see what a report looks like.
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage is only readable after hydration
-    setRes(getResults()[0] ?? sample);
-    setStudent(getStudent());
+    const id = Number(new URLSearchParams(window.location.search).get("id"));
+    Promise.all([getResults(), getStudent()]).then(([results, s]) => {
+      setRes(results.find((r) => r.id === id) ?? results[0] ?? sample);
+      setStudent(s);
+    });
   }, []);
   if (!res) return <p className="text-center text-muted">Loading report…</p>;
 
@@ -44,7 +48,7 @@ export default function Report() {
         <p className="font-hand text-[24px]">Career Discovery Report</p>
         <h1 className="mt-1 text-[36px] leading-tight font-bold md:text-[52px]">{student?.name ?? (isSample ? "Aarav Sharma" : "Student")}</h1>
         <p className="mt-2 text-[17px]">
-          Class {res.cls} · {student?.school ?? "Nav Bharat Gurukul"} · {new Date(res.date).toLocaleDateString("en-IN", { dateStyle: "long" })}
+          Class {res.cls} · {student?.school ?? "Nav Bharat Gurukul"} · {new Date(res.createdAt).toLocaleDateString("en-IN", { dateStyle: "long" })}
         </p>
       </div>
 

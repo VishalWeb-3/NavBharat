@@ -2,23 +2,27 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ClipboardList, FileText, CalendarCheck, Crown, CornerDownRight } from "lucide-react";
 import { clusterNames, ranked } from "@/lib/assessment";
-import { getResults, getStudent, type Result, type Student } from "@/lib/store";
+import { getResults, getStudent, logout, type Result, type Student } from "@/lib/store";
 
 export default function Dashboard() {
+  const router = useRouter();
   const [student, setStudent] = useState<Student | null>(null);
   const [results, setResults] = useState<Result[]>([]);
   const [requested, setRequested] = useState(false);
   const [greet, setGreet] = useState("Welcome");
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage is only readable after hydration
-    setStudent(getStudent());
-    setResults(getResults());
+    getStudent().then((s) => (s ? setStudent(s) : router.replace("/login?next=/career/dashboard")));
+    getResults().then(setResults);
     const h = new Date().getHours(); // client-only: avoids server/client time mismatch
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the clock is only read on the client
     setGreet(h < 12 ? "Good Morning" : h < 17 ? "Good Afternoon" : "Good Evening");
-  }, []);
+  }, [router]);
+
+  if (!student) return <p className="text-center text-muted">Loading…</p>;
 
   return (
     <div>
@@ -26,9 +30,14 @@ export default function Dashboard() {
         <div>
           <p className="font-hand text-[24px]">Student Dashboard</p>
           <h1 className="text-[36px] font-bold md:text-[48px]">
-            Hi {student?.name.split(" ")[0] ?? "there"}! {greet}!
+            Hi {student.name.split(" ")[0]}! {greet}!
           </h1>
-          <p className="text-muted">{student ? `Class ${student.cls} · ${student.school}` : "Log in to save your progress."}</p>
+          <p className="text-muted">
+            Class {student.cls} · {student.school} ·{" "}
+            <button onClick={() => logout().then(() => router.push("/login"))} className="underline">
+              Log out
+            </button>
+          </p>
         </div>
         <Link href="/career/assessment" className="inline-flex items-center gap-2 rounded-[4px] bg-yellow px-5 py-3.5 font-medium">
           <CornerDownRight className="size-4" /> {results.length ? "Retake Assessment" : "Start Assessment"}
@@ -61,12 +70,12 @@ export default function Dashboard() {
           {results.length ? (
             <ul className="mt-4 divide-y divide-line">
               {results.map((r) => (
-                <li key={r.date} className="flex items-center justify-between gap-4 py-4">
+                <li key={r.id} className="flex items-center justify-between gap-4 py-4">
                   <div>
-                    <p className="font-medium">{new Date(r.date).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</p>
+                    <p className="font-medium">{new Date(r.createdAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</p>
                     <p className="text-[14px] text-muted">Top: {clusterNames[ranked(r.scores)[0][0]]}</p>
                   </div>
-                  <Link href="/career/report" className="rounded-full bg-cream px-4 py-2 text-[14px] font-medium">
+                  <Link href={`/career/report?id=${r.id}`} className="rounded-full bg-cream px-4 py-2 text-[14px] font-medium">
                     View Report
                   </Link>
                 </li>
