@@ -19,6 +19,7 @@ npm run build
 
 - **Admin panel:** `/admin` (Payload). The first account must use `ADMIN_EMAIL` and is always an Administrator; add Counsellors and Content Managers from **Users**.
   - Administrator: everything. Counsellor: read and update enquiries. Content Manager: no enquiry access (content collections come later).
+- **Students:** sign up at `/register` (Turnstile-checked, via `/api/register`) and log in at `/login` with mobile number + password. Assessment answers are sent to `/api/assessment-results`; the server scores them, so results can't be faked. Students see only their own data and can't open `/admin`; staff see all students and results there.
 - **Admission enquiries:** the public form posts to `/api/enquire`, which checks Cloudflare Turnstile, saves to D1 with status `New enquiry`, then emails `ADMISSIONS_EMAIL` through Resend. A failed email is logged; the enquiry is still saved.
 - **Database changes:** SQL files in `migrations/`, applied with Wrangler. To make one: change the Payload collection, run `npx payload migrate:create tmp` to see the SQL Payload expects, copy only the new statements into the next numbered `.sql` file, and delete the generated `tmp` files.
 
@@ -48,4 +49,4 @@ npm run deploy                                # builds, applies remote migration
 
 The Worker is ~4 MB gzipped, so it needs the Workers Paid plan (free plan limit is 3 MB).
 
-Student accounts, assessment storage and payments still use the frontend prototype. Search for `shortcut:` comments for the hand-off points.
+Payments, OTP login and password reset are not built yet. Search for `shortcut:` comments for the hand-off points.

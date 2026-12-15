@@ -2,16 +2,7 @@ import config from "@payload-config";
 import { after } from "next/server";
 import { getPayload, ValidationError } from "payload";
 import type { Enquiry } from "@/payload-types";
-
-/** Cloudflare Turnstile: proves a browser (not a script) sent the form. Tokens are single-use. */
-async function isHuman(token: string, ip: string | null) {
-  const body = new FormData();
-  body.append("secret", process.env.TURNSTILE_SECRET_KEY!);
-  body.append("response", token);
-  if (ip) body.append("remoteip", ip);
-  const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body });
-  return res.ok && ((await res.json()) as { success?: boolean }).success === true;
-}
+import { isHuman, readFields, text } from "@/lib/request";
 
 /** Tells admissions about a new enquiry via Resend. Plain text, so form input can't inject HTML. */
 async function notifyAdmissions(enquiry: Enquiry, adminUrl: string) {
@@ -37,31 +28,9 @@ async function notifyAdmissions(enquiry: Enquiry, adminUrl: string) {
 }
 
 export async function POST(request: Request) {
-  if (request.headers.get("content-type")?.split(";")[0].trim() !== "application/json") {
-    return Response.json({ error: "Send the enquiry as JSON." }, { status: 415 });
-  }
-
-  if (Number(request.headers.get("content-length")) > 8192) {
-    return Response.json({ error: "Your enquiry is too long." }, { status: 413 });
-  }
-
-  let fields: unknown;
-  try {
-    const body = await request.text();
-    if (body.length > 8192) {
-      return Response.json({ error: "Your enquiry is too long." }, { status: 413 });
-    }
-    fields = JSON.parse(body);
-  } catch {
-    return Response.json({ error: "The enquiry could not be read." }, { status: 400 });
-  }
-
-  if (!fields || typeof fields !== "object" || Array.isArray(fields)) {
-    return Response.json({ error: "The enquiry could not be read." }, { status: 400 });
-  }
-
-  const input = fields as Record<string, unknown>;
-  const read = (key: string) => typeof input[key] === "string" ? input[key].trim() : "";
+  const input = await readFields(request);
+  if (input instanceof Response) return input;
+  const read = (key: string) => text(input, key);
   const data = {
     status: "new" as const,
     student: read("student"),

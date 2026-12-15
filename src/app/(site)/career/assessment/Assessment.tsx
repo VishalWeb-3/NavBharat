@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, CornerDownRight } from "lucide-react";
-import { questionsFor, score, stageFor, type Answers } from "@/lib/assessment";
-import { addResult, getStudent } from "@/lib/store";
+import { questionsFor, stageFor, type Answers } from "@/lib/assessment";
+import { getStudent, saveResult } from "@/lib/store";
 
 const ratingLabels = ["Not at all", "A little", "Somewhat", "Mostly", "Totally me"];
 
@@ -13,44 +13,33 @@ export default function Assessment() {
   const [cls, setCls] = useState<number | null>(null);
   const [i, setI] = useState(0);
   const [answers, setAnswers] = useState<Answers>({});
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
+  // Questions depend on the class on the student's account; results are saved to it, so log in first.
   useEffect(() => {
-    const s = getStudent();
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage is only readable after hydration
-    if (s?.cls) setCls(s.cls);
-  }, []);
+    getStudent().then((s) => (s ? setCls(s.cls) : router.replace("/login?next=/career/assessment")));
+  }, [router]);
 
   const qs = useMemo(() => (cls ? questionsFor(stageFor(cls)) : []), [cls]);
   const q = qs[i];
 
-  if (!cls)
-    return (
-      <div className="text-center">
-        <p className="font-hand text-[26px]">Let&apos;s begin!</p>
-        <h2 className="mt-2 text-[36px] font-bold md:text-[48px]">Which class are you in?</h2>
-        <p className="mt-3 text-muted">Questions adapt to your stage of education.</p>
-        <div className="mt-10 flex flex-wrap justify-center gap-3">
-          {[8, 9, 10, 11, 12].map((c) => (
-            <button key={c} onClick={() => {
-                setCls(c);
-                setAnswers({});
-                setI(0);
-              }} className="size-24 rounded-[6px] border border-line bg-white text-[28px] font-bold transition hover:-translate-y-1 hover:bg-yellow">
-              {c}
-            </button>
-          ))}
-        </div>
-      </div>
-    );
+  if (!cls) return <p className="text-center text-muted">Loading…</p>;
 
   const pick = (v: number) => {
     setAnswers((a) => ({ ...a, [q.id]: v }));
     if (i < qs.length - 1) setTimeout(() => setI((cur) => (cur === i ? i + 1 : cur)), 250);
   };
 
-  const finish = () => {
-    addResult({ date: new Date().toISOString(), cls, scores: score(qs, answers) });
-    router.push("/career/report");
+  const finish = async () => {
+    setSaving(true);
+    setError("");
+    try {
+      router.push(`/career/report?id=${await saveResult(answers)}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Your answers could not be saved. Please try again.");
+      setSaving(false);
+    }
   };
 
   const done = Object.keys(answers).length;
@@ -106,16 +95,16 @@ export default function Assessment() {
       </div>
 
       <div className="mt-10 flex items-center justify-between">
-        <button onClick={() => (i ? setI(i - 1) : setCls(null))} className="inline-flex items-center gap-2 font-medium">
+        <button disabled={i === 0} onClick={() => setI(i - 1)} className="inline-flex items-center gap-2 font-medium disabled:opacity-30">
           <ArrowLeft className="size-4" /> Back
         </button>
         {isLast ? (
           <button
-            disabled={done < qs.length}
+            disabled={done < qs.length || saving}
             onClick={finish}
             className="inline-flex items-center gap-2 rounded-[4px] bg-ink px-6 py-3.5 font-medium text-white transition enabled:hover:-translate-y-0.5 disabled:opacity-40"
           >
-            <CornerDownRight className="size-4" /> See My Results
+            <CornerDownRight className="size-4" /> {saving ? "Saving…" : "See My Results"}
           </button>
         ) : (
           <button disabled={answers[q.id] === undefined} onClick={() => setI(i + 1)} className="inline-flex items-center gap-2 font-medium disabled:opacity-30">
@@ -123,6 +112,11 @@ export default function Assessment() {
           </button>
         )}
       </div>
+      {error && (
+        <p role="alert" className="mt-6 rounded-[4px] bg-pink px-4 py-3 text-[15px]">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
