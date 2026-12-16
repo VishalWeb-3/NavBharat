@@ -8,6 +8,7 @@ import { enquiries } from "./lib/enquiries.ts";
 import { users } from "./lib/users.ts";
 import { students } from "./lib/students.ts";
 import { results } from "./lib/results.ts";
+import { counsellingRequests } from "./lib/counselling.ts";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 const realpath = (value: string) => (fs.existsSync(value) ? fs.realpathSync(value) : "");
@@ -24,7 +25,7 @@ export default buildConfig({
   auth: { passwordHashIterations: 100000 },
   graphQL: { disable: true },
   typescript: { outputFile: path.resolve(dirname, "payload-types.ts") },
-  collections: [users, enquiries, students, results],
+  collections: [users, enquiries, students, results, counsellingRequests],
   // Schema changes ship as SQL files in /migrations, applied with `wrangler d1 migrations apply`.
   db: sqliteD1Adapter({ binding: cloudflare.env.D1!, push: false }),
 });

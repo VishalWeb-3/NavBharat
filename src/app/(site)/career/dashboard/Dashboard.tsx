@@ -5,22 +5,38 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ClipboardList, FileText, CalendarCheck, Crown, CornerDownRight } from "lucide-react";
 import { clusterNames, ranked } from "@/lib/assessment";
-import { getResults, getStudent, logout, type Result, type Student } from "@/lib/store";
+import { getResults, getSessionRequest, getStudent, logout, requestSession, type Result, type SessionRequest, type Student } from "@/lib/store";
 
 export default function Dashboard() {
   const router = useRouter();
   const [student, setStudent] = useState<Student | null>(null);
   const [results, setResults] = useState<Result[]>([]);
-  const [requested, setRequested] = useState(false);
+  const [session, setSession] = useState<SessionRequest | null>(null);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
   const [greet, setGreet] = useState("Welcome");
 
   useEffect(() => {
     getStudent().then((s) => (s ? setStudent(s) : router.replace("/login?next=/career/dashboard")));
     getResults().then(setResults);
+    getSessionRequest().then(setSession);
     const h = new Date().getHours(); // client-only: avoids server/client time mismatch
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the clock is only read on the client
     setGreet(h < 12 ? "Good Morning" : h < 17 ? "Good Afternoon" : "Good Evening");
   }, [router]);
+
+  const askForSession = async () => {
+    setSending(true);
+    setError("");
+    try {
+      await requestSession();
+      setSession({ status: "new" });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Your request could not be sent. Please try again.");
+    } finally {
+      setSending(false);
+    }
+  };
 
   if (!student) return <p className="text-center text-muted">Loading…</p>;
 
@@ -89,13 +105,28 @@ export default function Dashboard() {
           <CalendarCheck className="size-8" strokeWidth={1.5} />
           <h2 className="mt-4 text-[24px] font-semibold">1-to-1 Counselling</h2>
           <p className="mt-2 text-[#484848]">Talk to a career counsellor about your report and next steps.</p>
-          <button
-            onClick={() => setRequested(true)}
-            disabled={requested}
-            className="mt-6 inline-flex items-center gap-2 rounded-[4px] bg-ink px-5 py-3 font-medium text-white disabled:opacity-60"
-          >
-            <CornerDownRight className="size-4" /> {requested ? "Request sent ✓" : "Request a Session"}
-          </button>
+          {session?.status === "scheduled" && session.scheduledAt ? (
+            <p className="mt-6 font-medium">
+              Your session is on {new Date(session.scheduledAt).toLocaleString("en-IN", { dateStyle: "long", timeStyle: "short" })}.
+            </p>
+          ) : session?.status === "new" ? (
+            <p role="status" className="mt-6 font-medium">
+              Request sent ✓ We&apos;ll contact you on {student.username}.
+            </p>
+          ) : (
+            <button
+              onClick={askForSession}
+              disabled={sending}
+              className="mt-6 inline-flex items-center gap-2 rounded-[4px] bg-ink px-5 py-3 font-medium text-white disabled:opacity-60"
+            >
+              <CornerDownRight className="size-4" /> {sending ? "Sending…" : "Request a Session"}
+            </button>
+          )}
+          {error && (
+            <p role="alert" className="mt-4 rounded-[4px] bg-pink px-4 py-3 text-[15px]">
+              {error}
+            </p>
+          )}
         </section>
       </div>
     </div>

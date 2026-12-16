@@ -20,6 +20,7 @@ npm run build
 - **Admin panel:** `/admin` (Payload). The first account must use `ADMIN_EMAIL` and is always an Administrator; add Counsellors and Content Managers from **Users**.
   - Administrator: everything. Counsellor: read and update enquiries. Content Manager: no enquiry access (content collections come later).
 - **Students:** sign up at `/register` (Turnstile-checked, via `/api/register`) and log in at `/login` with mobile number + password. Assessment answers are sent to `/api/assessment-results`; the server scores them, so results can't be faked. Students see only their own data and can't open `/admin`; staff see all students and results there.
+- **Counselling requests:** the dashboard button posts to `/api/request-session` (one open request per student) and emails `ADMISSIONS_EMAIL`. Staff set status, date and remarks in `/admin`; the student sees the date, never the remarks.
 - **Admission enquiries:** the public form posts to `/api/enquire`, which checks Cloudflare Turnstile, saves to D1 with status `New enquiry`, then emails `ADMISSIONS_EMAIL` through Resend. A failed email is logged; the enquiry is still saved.
 - **Database changes:** SQL files in `migrations/`, applied with Wrangler. To make one: change the Payload collection, run `npx payload migrate:create tmp` to see the SQL Payload expects, copy only the new statements into the next numbered `.sql` file, and delete the generated `tmp` files.
 
