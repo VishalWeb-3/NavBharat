@@ -35,6 +35,7 @@ npm run build
 | `ADMISSIONS_EMAIL` | Worker secret | who gets new-enquiry emails; comma-separate several |
 | `EMAIL_FROM` | Worker secret, optional | e.g. `Nav Bharat Gurukul <admissions@yourdomain>` once the domain is verified in Resend |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | `.env.production` (committed) | from Cloudflare → Turnstile (public) |
+| `NEXT_PUBLIC_GA_ID` | `.env.production` (committed) | Google Analytics 4 measurement ID (public); production builds only |
 
 Locally, put the secrets in `.env.development` (gitignored; a plain `.env` would get bundled into the Worker). The public site key lives in `.env.production`, which is committed. Turnstile's test secret `1x0000000000000000000000000000000AA` always passes; without a site key the form uses the matching test key.
 
