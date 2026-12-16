@@ -1,4 +1,4 @@
-/* eslint-disable @next/next/no-img-element -- shortcut: plain <img> for remote stock photos; switch to next/image once real assets are in the CMS/R2 */
+/* eslint-disable @next/next/no-img-element -- shortcut: plain <img> for remote stock photos; switch to next/image once real assets are in the CMS */
 import Link from "next/link";
 import {
   Award, BookOpenCheck, Compass, GraduationCap, Rocket, Plus, CornerDownRight, LayoutDashboard, ClipboardList, FileText, Route,

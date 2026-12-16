@@ -16,11 +16,11 @@ npm run build
 - Career assessment questions, scoring and careers: `src/lib/assessment.ts`
 - Page animations (data-attribute driven): `src/components/Animations.tsx`
 
-## Backend (Cloudflare Workers + D1 + R2 + Payload)
+## Backend (Cloudflare Workers + D1 + KV + Payload)
 
 - **Admin panel:** `/admin` (Payload). The first account must use `ADMIN_EMAIL` and is always an Administrator; add Counsellors and Content Managers from **Users**.
   - Administrator: everything. Counsellor: read and update enquiries. Content Manager: the **Website** section only; no enquiries or student data.
-- **Website content:** saved changes show on the next page view. Photos go to the R2 bucket `navbharat-media`; each upload is shrunk to at most 1600px and re-saved as WebP, which also removes GPS location. Videos are YouTube links. Articles without a publish date are drafts. `migrations/0006` loaded the original placeholder content.
+- **Website content:** saved changes show on the next page view. Photos go to Workers KV (`PHOTOS`, free up to 1 GB); each upload is shrunk to at most 1600px and re-saved as WebP, which also removes GPS location. Videos are YouTube links. Articles without a publish date are drafts. `migrations/0006` loaded the original placeholder content.
 - **Students:** sign up at `/register` (Turnstile-checked, via `/api/register`) and log in at `/login` with mobile number + password. Assessment answers are sent to `/api/assessment-results`; the server scores them, so results can't be faked. Students see only their own data and can't open `/admin`; staff see all students and results there.
 - **Counselling requests:** the dashboard button posts to `/api/request-session` (one open request per student) and emails `ADMISSIONS_EMAIL`. Staff set status, date and remarks in `/admin`; the student sees the date, never the remarks.
 - **Admission enquiries:** the public form posts to `/api/enquire`, which checks Cloudflare Turnstile, saves to D1 with status `New enquiry`, then emails `ADMISSIONS_EMAIL` through Resend. A failed email is logged; the enquiry is still saved.
@@ -43,7 +43,7 @@ Locally, put the secrets in `.env.development` (gitignored; a plain `.env` would
 
 ### First-time setup
 
-R2 must be enabled in the Cloudflare dashboard, then `npx wrangler r2 bucket create navbharat-media`.
+`npx wrangler kv namespace create navbharat-photos`, then put its ID next to `PHOTOS` in `wrangler.jsonc`.
 
 ### Commands
 
@@ -70,8 +70,8 @@ npm run deploy                                # builds, applies remote migration
   npx wrangler d1 execute D1 --remote --file backups/<file>.sql
   ```
 
-Photos in R2 are not part of these backups: keep the originals.
+Photos are not part of these backups: keep the originals.
 
-The Worker is ~4.6 MB gzipped, so it needs the Workers Paid plan (free plan limit is 3 MB).
+Free plan: the Worker size fits (~21 MB of 64 MB), but pages use far more than its 10 ms CPU limit, so Cloudflare may stop some requests (error 1102). Check with `npx wrangler tail navbharat`; the Workers Paid plan removes that risk.
 
 Payments, OTP login and password reset are not built yet. Search for `shortcut:` comments for the hand-off points.
