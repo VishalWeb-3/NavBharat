@@ -46,8 +46,23 @@ npx wrangler d1 migrations apply D1 --local   # once, and after new migrations
 npm run dev                                   # http://localhost:3000, admin at /admin
 npm run typecheck && npm run lint && npm test
 npm run generate:types                        # after changing collections or wrangler.jsonc
+npm run backup                                # copies the production database to backups/
 npm run deploy                                # builds, applies remote migrations, then deploys
 ```
+
+### Backups
+
+- **Undo a mistake (automatic):** D1 Time Travel can restore any minute of the last 30 days (7 on the free plan). Restoring overwrites the live database; the command prints a bookmark that undoes it.
+
+  ```bash
+  npx wrangler d1 time-travel restore D1 --timestamp "2026-12-16T09:00:00+05:30"
+  ```
+
+- **Lost database, or older than that (manual):** `npm run backup` saves a full copy to `backups/` (gitignored). Run it weekly and before risky changes, and move the file to private storage: it contains student personal data. The export briefly blocks the live database. To restore, create a new D1 database, put its ID in `wrangler.jsonc`, then:
+
+  ```bash
+  npx wrangler d1 execute D1 --remote --file backups/<file>.sql
+  ```
 
 The Worker is ~4 MB gzipped, so it needs the Workers Paid plan (free plan limit is 3 MB).
 

@@ -11,6 +11,7 @@
     "test": "node --test src/lib/*.test.ts",
     "typecheck": "next typegen && tsc --noEmit",
     "deploy": "opennextjs-cloudflare build && wrangler d1 migrations apply D1 --remote && opennextjs-cloudflare deploy",
+    "backup": "sh scripts/backup.sh",
     "generate:types": "payload generate:types && wrangler types --env-interface CloudflareEnv --include-runtime=false cloudflare-env.d.ts"
   },
   "dependencies": {
