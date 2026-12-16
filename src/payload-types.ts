@@ -72,6 +72,7 @@ export interface Config {
     enquiries: Enquiry;
     students: Student;
     'assessment-results': AssessmentResult;
+    'counselling-requests': CounsellingRequest;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -83,6 +84,7 @@ export interface Config {
     enquiries: EnquiriesSelect<false> | EnquiriesSelect<true>;
     students: StudentsSelect<false> | StudentsSelect<true>;
     'assessment-results': AssessmentResultsSelect<false> | AssessmentResultsSelect<true>;
+    'counselling-requests': CounsellingRequestsSelect<false> | CounsellingRequestsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -252,6 +254,25 @@ export interface AssessmentResult {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "counselling-requests".
+ */
+export interface CounsellingRequest {
+  id: number;
+  student: number | Student;
+  status: 'new' | 'scheduled' | 'completed' | 'cancelled';
+  /**
+   * The student sees this on their dashboard once the status is Scheduled.
+   */
+  scheduledAt?: string | null;
+  /**
+   * Counsellor remarks. Never shown to the student.
+   */
+  remarks?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -414,6 +435,18 @@ export interface AssessmentResultsSelect<T extends boolean = true> {
   top?: T;
   scores?: T;
   answers?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "counselling-requests_select".
+ */
+export interface CounsellingRequestsSelect<T extends boolean = true> {
+  student?: T;
+  status?: T;
+  scheduledAt?: T;
+  remarks?: T;
   updatedAt?: T;
   createdAt?: T;
 }

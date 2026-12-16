@@ -4,6 +4,8 @@ import type { Answers, Cluster } from "./assessment";
 export type Student = { id: number; name: string; cls: number; school: string; email: string; username: string };
 export type Result = { id: number; createdAt: string; cls: number; scores: Record<Cluster, number> };
 
+export type SessionRequest = { status: "new" | "scheduled" | "completed" | "cancelled"; scheduledAt?: string | null };
+
 const json = { "Content-Type": "application/json" };
 const errorOf = async (res: Response) => {
   const body = (await res.json().catch(() => ({}))) as { error?: string; errors?: { message: string }[] };
@@ -28,6 +30,18 @@ export async function saveResult(answers: Answers): Promise<number> {
   const res = await fetch("/api/assessment-results?depth=0", { method: "POST", headers: json, body: JSON.stringify({ answers }) });
   if (!res.ok) throw new Error(await errorOf(res));
   return ((await res.json()) as { doc: Result }).doc.id;
+}
+
+/** The student's latest counselling request, or null. */
+export async function getSessionRequest(): Promise<SessionRequest | null> {
+  const res = await fetch("/api/counselling-requests?sort=-createdAt&limit=1&depth=0");
+  return res.ok ? (((await res.json()) as { docs: SessionRequest[] }).docs[0] ?? null) : null;
+}
+
+/** Asks for a 1-to-1 session. Throws with a message to show on failure. */
+export async function requestSession() {
+  const res = await fetch("/api/request-session", { method: "POST" });
+  if (!res.ok) throw new Error(await errorOf(res));
 }
 
 /** Logs in with mobile number and password. Throws with a message to show on failure. */
