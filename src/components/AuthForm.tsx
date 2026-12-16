@@ -13,6 +13,7 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
   const router = useRouter();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [welcome, setWelcome] = useState(""); // first name once logged in; opens the success popup
   const [attempt, setAttempt] = useState(0); // remounts Turnstile: each token works once
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -21,11 +22,14 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
     setBusy(true);
     setError("");
     try {
-      if (mode === "register") await register(fields);
-      else await login(String(fields.mobile), String(fields.password));
+      const student = mode === "register" ? await register(fields) : await login(String(fields.mobile), String(fields.password));
       // ?next= only ever holds a path on this site.
       const next = new URLSearchParams(window.location.search).get("next");
-      router.push(next?.startsWith("/") && !next.startsWith("//") ? next : "/career/dashboard");
+      const to = next?.startsWith("/") && !next.startsWith("//") ? next : "/career/dashboard";
+      router.prefetch(to);
+      setWelcome(student.name.split(" ")[0]);
+      await new Promise((done) => setTimeout(done, 1800)); // long enough to read the popup
+      router.push(to);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
       setAttempt((n) => n + 1);
@@ -80,6 +84,21 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
         <CornerDownRight className="size-4" />
         {busy ? "Please wait…" : mode === "login" ? "Log In" : "Create Account"}
       </button>
+      {welcome && (
+        <dialog
+          ref={(el) => void (el && !el.open && el.showModal())}
+          aria-labelledby="welcome-title"
+          className="success-popup m-auto w-[min(360px,calc(100%-40px))] rounded-[10px] bg-white px-8 py-10 text-center text-ink shadow-xl outline-none backdrop:bg-ink/40"
+        >
+          <svg viewBox="0 0 52 52" aria-hidden className="mx-auto size-20 rounded-full bg-green">
+            <path d="M15 27l8 8 15-17" fill="none" stroke="#fff" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" pathLength={1} />
+          </svg>
+          <h2 id="welcome-title" className="mt-6 text-[28px] leading-tight font-bold">
+            {mode === "login" ? `Welcome back, ${welcome}!` : `Welcome, ${welcome}!`}
+          </h2>
+          <p className="mt-2 text-muted">{mode === "login" ? "You're logged in." : "Your account is ready."}</p>
+        </dialog>
+      )}
       <p className="text-center text-[15px] text-muted">
         {mode === "login" ? "New here? " : "Already registered? "}
         <Link href={mode === "login" ? "/register" : "/login"} className="font-medium text-ink underline">

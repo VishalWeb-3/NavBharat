@@ -44,17 +44,18 @@ export async function requestSession() {
   if (!res.ok) throw new Error(await errorOf(res));
 }
 
-/** Logs in with mobile number and password. Throws with a message to show on failure. */
-export async function login(mobile: string, password: string) {
+/** Logs in with mobile number and password, and returns the student. Throws with a message to show on failure. */
+export async function login(mobile: string, password: string): Promise<Student> {
   const res = await fetch("/api/students/login", { method: "POST", headers: json, body: JSON.stringify({ username: mobile, password }) });
   if (!res.ok) throw new Error(res.status === 401 ? "Wrong mobile number or password." : await errorOf(res));
+  return ((await res.json()) as { user: Student }).user;
 }
 
-/** Creates the account (with the form's Turnstile token), then logs in. */
-export async function register(fields: Record<string, FormDataEntryValue>) {
+/** Creates the account (with the form's Turnstile token), then logs in and returns the student. */
+export async function register(fields: Record<string, FormDataEntryValue>): Promise<Student> {
   const res = await fetch("/api/register", { method: "POST", headers: json, body: JSON.stringify(fields) });
   if (!res.ok) throw new Error(await errorOf(res));
-  await login(String(fields.mobile), String(fields.password));
+  return login(String(fields.mobile), String(fields.password));
 }
 
 export const logout = () => fetch("/api/students/logout", { method: "POST" });
