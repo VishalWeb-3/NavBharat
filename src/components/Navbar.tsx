@@ -4,10 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ChevronDown, Menu, X, UserRound } from "lucide-react";
-import { nav } from "@/lib/content";
 import { Logo } from "./ui";
 
-export default function Navbar() {
+type NavItem = { label: string; href: string; children?: { label: string; href: string }[] };
+
+export default function Navbar({ nav }: { nav: NavItem[] }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);

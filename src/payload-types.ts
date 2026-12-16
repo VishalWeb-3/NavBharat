@@ -63,16 +63,25 @@ export type SupportedTimezones =
 
 export interface Config {
   auth: {
-    users: UserAuthOperations;
     students: StudentAuthOperations;
+    users: UserAuthOperations;
   };
   blocks: {};
   collections: {
-    users: User;
     enquiries: Enquiry;
     students: Student;
     'assessment-results': AssessmentResult;
     'counselling-requests': CounsellingRequest;
+    pages: Page;
+    programmes: Programme;
+    articles: Article;
+    testimonials: Testimonial;
+    facilities: Facility;
+    highlights: Highlight;
+    faqs: Faq;
+    gallery: Gallery;
+    media: Media;
+    users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -80,11 +89,20 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
-    users: UsersSelect<false> | UsersSelect<true>;
     enquiries: EnquiriesSelect<false> | EnquiriesSelect<true>;
     students: StudentsSelect<false> | StudentsSelect<true>;
     'assessment-results': AssessmentResultsSelect<false> | AssessmentResultsSelect<true>;
     'counselling-requests': CounsellingRequestsSelect<false> | CounsellingRequestsSelect<true>;
+    pages: PagesSelect<false> | PagesSelect<true>;
+    programmes: ProgrammesSelect<false> | ProgrammesSelect<true>;
+    articles: ArticlesSelect<false> | ArticlesSelect<true>;
+    testimonials: TestimonialsSelect<false> | TestimonialsSelect<true>;
+    facilities: FacilitiesSelect<false> | FacilitiesSelect<true>;
+    highlights: HighlightsSelect<false> | HighlightsSelect<true>;
+    faqs: FaqsSelect<false> | FaqsSelect<true>;
+    gallery: GallerySelect<false> | GallerySelect<true>;
+    media: MediaSelect<false> | MediaSelect<true>;
+    users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -94,34 +112,20 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    'site-settings': SiteSetting;
+  };
+  globalsSelect: {
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
   };
-  user: User | Student;
+  user: Student | User;
   jobs: {
     tasks: unknown;
     workflows: unknown;
-  };
-}
-export interface UserAuthOperations {
-  forgotPassword: {
-    email: string;
-    password: string;
-  };
-  login: {
-    email: string;
-    password: string;
-  };
-  registerFirstUser: {
-    email: string;
-    password: string;
-  };
-  unlock: {
-    email: string;
-    password: string;
   };
 }
 export interface StudentAuthOperations {
@@ -141,32 +145,23 @@ export interface StudentAuthOperations {
     username: string;
   };
 }
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
- */
-export interface User {
-  id: number;
-  role?: ('administrator' | 'counsellor' | 'content-manager') | null;
-  updatedAt: string;
-  createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
+export interface UserAuthOperations {
+  forgotPassword: {
+    email: string;
+    password: string;
+  };
+  login: {
+    email: string;
+    password: string;
+  };
+  registerFirstUser: {
+    email: string;
+    password: string;
+  };
+  unlock: {
+    email: string;
+    password: string;
+  };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -272,6 +267,281 @@ export interface CounsellingRequest {
   createdAt: string;
 }
 /**
+ * Extra pages, such as Privacy Policy, fees or scholarships.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages".
+ */
+export interface Page {
+  id: number;
+  /**
+   * The last part of the link, e.g. jee-daily-routine. Changing it breaks old links.
+   */
+  slug: string;
+  inFooter?: boolean | null;
+  title: string;
+  note?: string | null;
+  description?: string | null;
+  body: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "programmes".
+ */
+export interface Programme {
+  id: number;
+  _order?: string | null;
+  /**
+   * The last part of the link, e.g. jee-daily-routine. Changing it breaks old links.
+   */
+  slug: string;
+  section: 'academics' | 'exams';
+  title: string;
+  audience: string;
+  short: string;
+  intro: string;
+  photo?: (number | null) | Media;
+  /**
+   * Temporary stock photo. Add a real photo above to replace it.
+   */
+  stockPhoto?: string | null;
+  /**
+   * One per line.
+   */
+  tags: string;
+  /**
+   * One per line.
+   */
+  highlights: string;
+  structure?:
+    | {
+        title: string;
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * One per line.
+   */
+  subjects: string;
+  /**
+   * One per line.
+   */
+  method: string;
+  /**
+   * One per line.
+   */
+  assessment: string;
+  extraTitle?: string | null;
+  /**
+   * One per line.
+   */
+  extraPoints?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: number;
+  /**
+   * Read aloud to blind visitors, and used by Google.
+   */
+  alt: string;
+  _objectKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "articles".
+ */
+export interface Article {
+  id: number;
+  /**
+   * The last part of the link, e.g. jee-daily-routine. Changing it breaks old links.
+   */
+  slug: string;
+  /**
+   * Empty keeps it as a draft. A future date publishes it then.
+   */
+  publishedAt?: string | null;
+  title: string;
+  tag: 'Announcement' | 'Academics' | 'Career' | 'JEE' | 'NDA' | 'Events';
+  /**
+   * One or two sentences, shown by Google.
+   */
+  summary?: string | null;
+  photo?: (number | null) | Media;
+  /**
+   * Temporary stock photo. Add a real photo above to replace it.
+   */
+  stockPhoto?: string | null;
+  /**
+   * Without any text here, the website shows the title but no page to open.
+   */
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Only publish real words, with the person's permission (a parent's, for students).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "testimonials".
+ */
+export interface Testimonial {
+  id: number;
+  _order?: string | null;
+  name: string;
+  /**
+   * e.g. Parent, or Student, Class XI
+   */
+  role: string;
+  quote: string;
+  photo?: (number | null) | Media;
+  /**
+   * Temporary stock photo. Add a real photo above to replace it.
+   */
+  stockPhoto?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "facilities".
+ */
+export interface Facility {
+  id: number;
+  _order?: string | null;
+  title: string;
+  text: string;
+  icon: 'School' | 'FlaskConical' | 'BedDouble' | 'UtensilsCrossed' | 'Trophy' | 'Library';
+  photo?: (number | null) | Media;
+  /**
+   * Temporary stock photo. Add a real photo above to replace it.
+   */
+  stockPhoto?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "highlights".
+ */
+export interface Highlight {
+  id: number;
+  _order?: string | null;
+  title: string;
+  text: string;
+  /**
+   * One per line.
+   */
+  tags: string;
+  photo?: (number | null) | Media;
+  /**
+   * Temporary stock photo. Add a real photo above to replace it.
+   */
+  stockPhoto?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faqs".
+ */
+export interface Faq {
+  id: number;
+  _order?: string | null;
+  question: string;
+  answer: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "gallery".
+ */
+export interface Gallery {
+  id: number;
+  _order?: string | null;
+  category: 'Academics' | 'Campus' | 'Hostel' | 'Sports' | 'Events';
+  photo?: (number | null) | Media;
+  /**
+   * Temporary stock photo. Add a real photo above to replace it.
+   */
+  stockPhoto?: string | null;
+  video?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: number;
+  role?: ('administrator' | 'counsellor' | 'content-manager') | null;
+  updatedAt: string;
+  createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -296,22 +566,58 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
-        relationTo: 'users';
-        value: number | User;
-      } | null)
-    | ({
         relationTo: 'students';
         value: number | Student;
+      } | null)
+    | ({
+        relationTo: 'pages';
+        value: number | Page;
+      } | null)
+    | ({
+        relationTo: 'programmes';
+        value: number | Programme;
+      } | null)
+    | ({
+        relationTo: 'articles';
+        value: number | Article;
+      } | null)
+    | ({
+        relationTo: 'testimonials';
+        value: number | Testimonial;
+      } | null)
+    | ({
+        relationTo: 'facilities';
+        value: number | Facility;
+      } | null)
+    | ({
+        relationTo: 'highlights';
+        value: number | Highlight;
+      } | null)
+    | ({
+        relationTo: 'faqs';
+        value: number | Faq;
+      } | null)
+    | ({
+        relationTo: 'gallery';
+        value: number | Gallery;
+      } | null)
+    | ({
+        relationTo: 'media';
+        value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: number | User;
       } | null);
   globalSlug?: string | null;
   user:
     | {
-        relationTo: 'users';
-        value: number | User;
-      }
-    | {
         relationTo: 'students';
         value: number | Student;
+      }
+    | {
+        relationTo: 'users';
+        value: number | User;
       };
   updatedAt: string;
   createdAt: string;
@@ -324,12 +630,12 @@ export interface PayloadPreference {
   id: number;
   user:
     | {
-        relationTo: 'users';
-        value: number | User;
-      }
-    | {
         relationTo: 'students';
         value: number | Student;
+      }
+    | {
+        relationTo: 'users';
+        value: number | User;
       };
   key?: string | null;
   value?:
@@ -354,30 +660,6 @@ export interface PayloadMigration {
   batch?: number | null;
   updatedAt: string;
   createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users_select".
- */
-export interface UsersSelect<T extends boolean = true> {
-  role?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  email?: T;
-  resetPasswordToken?: T;
-  resetPasswordExpiration?: T;
-  salt?: T;
-  hash?: T;
-  resetPasswordRequestedAt?: T;
-  loginAttempts?: T;
-  lockUntil?: T;
-  sessions?:
-    | T
-    | {
-        id?: T;
-        createdAt?: T;
-        expiresAt?: T;
-      };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -452,6 +734,174 @@ export interface CounsellingRequestsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages_select".
+ */
+export interface PagesSelect<T extends boolean = true> {
+  slug?: T;
+  inFooter?: T;
+  title?: T;
+  note?: T;
+  description?: T;
+  body?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "programmes_select".
+ */
+export interface ProgrammesSelect<T extends boolean = true> {
+  _order?: T;
+  slug?: T;
+  section?: T;
+  title?: T;
+  audience?: T;
+  short?: T;
+  intro?: T;
+  photo?: T;
+  stockPhoto?: T;
+  tags?: T;
+  highlights?: T;
+  structure?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+        id?: T;
+      };
+  subjects?: T;
+  method?: T;
+  assessment?: T;
+  extraTitle?: T;
+  extraPoints?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "articles_select".
+ */
+export interface ArticlesSelect<T extends boolean = true> {
+  slug?: T;
+  publishedAt?: T;
+  title?: T;
+  tag?: T;
+  summary?: T;
+  photo?: T;
+  stockPhoto?: T;
+  body?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "testimonials_select".
+ */
+export interface TestimonialsSelect<T extends boolean = true> {
+  _order?: T;
+  name?: T;
+  role?: T;
+  quote?: T;
+  photo?: T;
+  stockPhoto?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "facilities_select".
+ */
+export interface FacilitiesSelect<T extends boolean = true> {
+  _order?: T;
+  title?: T;
+  text?: T;
+  icon?: T;
+  photo?: T;
+  stockPhoto?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "highlights_select".
+ */
+export interface HighlightsSelect<T extends boolean = true> {
+  _order?: T;
+  title?: T;
+  text?: T;
+  tags?: T;
+  photo?: T;
+  stockPhoto?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faqs_select".
+ */
+export interface FaqsSelect<T extends boolean = true> {
+  _order?: T;
+  question?: T;
+  answer?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "gallery_select".
+ */
+export interface GallerySelect<T extends boolean = true> {
+  _order?: T;
+  category?: T;
+  photo?: T;
+  stockPhoto?: T;
+  video?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media_select".
+ */
+export interface MediaSelect<T extends boolean = true> {
+  alt?: T;
+  _objectKey?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users_select".
+ */
+export interface UsersSelect<T extends boolean = true> {
+  role?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  email?: T;
+  resetPasswordToken?: T;
+  resetPasswordExpiration?: T;
+  salt?: T;
+  hash?: T;
+  resetPasswordRequestedAt?: T;
+  loginAttempts?: T;
+  lockUntil?: T;
+  sessions?:
+    | T
+    | {
+        id?: T;
+        createdAt?: T;
+        expiresAt?: T;
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -489,6 +939,122 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings".
+ */
+export interface SiteSetting {
+  id: number;
+  phone: string;
+  whatsapp: string;
+  email: string;
+  /**
+   * Also used for the map on the Contact page.
+   */
+  address: string;
+  intro: string;
+  /**
+   * e.g. 1,000+. Use a true figure, or leave empty to hide it.
+   */
+  families?: string | null;
+  /**
+   * e.g. 40+. Leave empty to hide it.
+   */
+  faculty?: string | null;
+  admissionYear: string;
+  /**
+   * Use true figures only. Remove all of them to hide this part.
+   */
+  stats?:
+    | {
+        value: number;
+        /**
+         * e.g. % or +
+         */
+        suffix?: string | null;
+        label: string;
+        photo?: (number | null) | Media;
+        /**
+         * Temporary stock photo. Add a real photo above to replace it.
+         */
+        stockPhoto?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Empty shows a stock photo.
+   */
+  homePhoto?: (number | null) | Media;
+  /**
+   * Empty shows a stock photo.
+   */
+  studentPhoto?: (number | null) | Media;
+  about: string;
+  vision: string;
+  mission: string;
+  philosophy: string;
+  values: string;
+  /**
+   * Empty shows a stock photo.
+   */
+  aboutPhoto1?: (number | null) | Media;
+  /**
+   * Empty shows a stock photo.
+   */
+  aboutPhoto2?: (number | null) | Media;
+  /**
+   * Empty shows a stock photo.
+   */
+  aboutPhoto3?: (number | null) | Media;
+  /**
+   * Empty shows a stock photo.
+   */
+  campusPhoto?: (number | null) | Media;
+  seoTitle: string;
+  seoDescription: string;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  phone?: T;
+  whatsapp?: T;
+  email?: T;
+  address?: T;
+  intro?: T;
+  families?: T;
+  faculty?: T;
+  admissionYear?: T;
+  stats?:
+    | T
+    | {
+        value?: T;
+        suffix?: T;
+        label?: T;
+        photo?: T;
+        stockPhoto?: T;
+        id?: T;
+      };
+  homePhoto?: T;
+  studentPhoto?: T;
+  about?: T;
+  vision?: T;
+  mission?: T;
+  philosophy?: T;
+  values?: T;
+  aboutPhoto1?: T;
+  aboutPhoto2?: T;
+  aboutPhoto3?: T;
+  campusPhoto?: T;
+  seoTitle?: T;
+  seoDescription?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

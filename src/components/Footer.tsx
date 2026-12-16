@@ -1,16 +1,21 @@
 import Link from "next/link";
 import { Phone, MessageCircle, Mail, MapPin } from "lucide-react";
-import { site } from "@/lib/content";
+import { getPages, getProgrammes, getSite } from "@/lib/site-data";
 import { container } from "./ui";
 
-const cols = [
-  { title: "Institution", links: [["About Us", "/about"], ["Admissions", "/admissions"], ["Campus & Facilities", "/campus"], ["Gallery", "/gallery"], ["Contact Us", "/contact"]] },
-  { title: "Programmes", links: [["Class IX", "/academics/class-ix"], ["Class XI", "/academics/class-xi"], ["JEE Preparation", "/exams/jee"], ["NDA Preparation", "/exams/nda"]] },
+const [institution, career] = [
+  { title: "Institution", links: [["About Us", "/about"], ["Admissions", "/admissions"], ["Campus & Facilities", "/campus"], ["Gallery", "/gallery"], ["Articles", "/articles"], ["Contact Us", "/contact"]] },
   { title: "Career", links: [["Career Counselling", "/career"], ["Take Assessment", "/career/assessment"], ["Student Login", "/login"], ["Sample Report", "/career/report"]] },
-  { title: "Legal", links: [["Privacy Policy", "/privacy"], ["Terms & Conditions", "/terms"], ["Admin Login", "/admin"]] },
 ];
 
-export default function Footer() {
+export default async function Footer() {
+  const [site, programmes, pages] = await Promise.all([getSite(), getProgrammes(), getPages()]);
+  const cols = [
+    institution,
+    { title: "Programmes", links: programmes.map((p) => [p.title, `/${p.section}/${p.slug}`]) },
+    career,
+    { title: "Information", links: [...pages.filter((p) => p.inFooter).map((p) => [p.title, `/${p.slug}`]), ["Admin Login", "/admin"]] },
+  ];
   return (
     <footer className="bg-yellow pt-20 pb-8">
       <div className={`${container} grid gap-12 lg:grid-cols-[1.1fr_1.6fr]`}>

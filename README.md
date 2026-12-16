@@ -1,6 +1,6 @@
 # NavBharat
 
-Frontend for the Nav Bharat Gurukul website and career counselling platform.
+The Nav Bharat Gurukul website and career counselling platform.
 
 Stack: Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · GSAP
 
@@ -11,14 +11,16 @@ npm test        # career assessment scoring tests
 npm run build
 ```
 
-- Site copy and images: `src/lib/content.ts`
+- Website content staff edit in `/admin`: defined in `src/lib/website.ts`, read by pages through `src/lib/site-data.ts`
+- Fixed copy (career page, plans, menu) and fallback stock photos: `src/lib/content.ts`
 - Career assessment questions, scoring and careers: `src/lib/assessment.ts`
 - Page animations (data-attribute driven): `src/components/Animations.tsx`
 
-## Backend (Cloudflare Workers + D1 + Payload)
+## Backend (Cloudflare Workers + D1 + R2 + Payload)
 
 - **Admin panel:** `/admin` (Payload). The first account must use `ADMIN_EMAIL` and is always an Administrator; add Counsellors and Content Managers from **Users**.
-  - Administrator: everything. Counsellor: read and update enquiries. Content Manager: no enquiry access (content collections come later).
+  - Administrator: everything. Counsellor: read and update enquiries. Content Manager: the **Website** section only; no enquiries or student data.
+- **Website content:** saved changes show on the next page view. Photos go to the R2 bucket `navbharat-media`; each upload is shrunk to at most 1600px and re-saved as WebP, which also removes GPS location. Videos are YouTube links. Articles without a publish date are drafts. `migrations/0006` loaded the original placeholder content.
 - **Students:** sign up at `/register` (Turnstile-checked, via `/api/register`) and log in at `/login` with mobile number + password. Assessment answers are sent to `/api/assessment-results`; the server scores them, so results can't be faked. Students see only their own data and can't open `/admin`; staff see all students and results there.
 - **Counselling requests:** the dashboard button posts to `/api/request-session` (one open request per student) and emails `ADMISSIONS_EMAIL`. Staff set status, date and remarks in `/admin`; the student sees the date, never the remarks.
 - **Admission enquiries:** the public form posts to `/api/enquire`, which checks Cloudflare Turnstile, saves to D1 with status `New enquiry`, then emails `ADMISSIONS_EMAIL` through Resend. A failed email is logged; the enquiry is still saved.
@@ -38,6 +40,10 @@ npm run build
 | `NEXT_PUBLIC_GA_ID` | `.env.production` (committed) | Google Analytics 4 measurement ID (public); production builds only |
 
 Locally, put the secrets in `.env.development` (gitignored; a plain `.env` would get bundled into the Worker). The public site key lives in `.env.production`, which is committed. Turnstile's test secret `1x0000000000000000000000000000000AA` always passes; without a site key the form uses the matching test key.
+
+### First-time setup
+
+R2 must be enabled in the Cloudflare dashboard, then `npx wrangler r2 bucket create navbharat-media`.
 
 ### Commands
 
@@ -64,6 +70,8 @@ npm run deploy                                # builds, applies remote migration
   npx wrangler d1 execute D1 --remote --file backups/<file>.sql
   ```
 
-The Worker is ~4 MB gzipped, so it needs the Workers Paid plan (free plan limit is 3 MB).
+Photos in R2 are not part of these backups: keep the originals.
+
+The Worker is ~4.6 MB gzipped, so it needs the Workers Paid plan (free plan limit is 3 MB).
 
 Payments, OTP login and password reset are not built yet. Search for `shortcut:` comments for the hand-off points.

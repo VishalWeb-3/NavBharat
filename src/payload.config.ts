@@ -3,12 +3,15 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { sqliteD1Adapter } from "@payloadcms/db-d1-sqlite";
 import { getCloudflareContext, type CloudflareContext } from "@opennextjs/cloudflare";
+import { r2Storage } from "@payloadcms/storage-r2";
+import { lexicalEditor, LinkFeature } from "@payloadcms/richtext-lexical";
 import { buildConfig } from "payload";
 import { enquiries } from "./lib/enquiries.ts";
 import { users } from "./lib/users.ts";
 import { students } from "./lib/students.ts";
 import { results } from "./lib/results.ts";
 import { counsellingRequests } from "./lib/counselling.ts";
+import { siteSettings, websiteCollections } from "./lib/website.ts";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 const realpath = (value: string) => (fs.existsSync(value) ? fs.realpathSync(value) : "");
@@ -25,7 +28,14 @@ export default buildConfig({
   auth: { passwordHashIterations: 100000 },
   graphQL: { disable: true },
   typescript: { outputFile: path.resolve(dirname, "payload-types.ts") },
-  collections: [users, enquiries, students, results, counsellingRequests],
+  collections: [enquiries, students, results, counsellingRequests, ...websiteCollections, users],
+  globals: [siteSettings],
+  // Links go to web addresses only: linking to a document or embedding one would need its own page-building code.
+  editor: lexicalEditor({
+    features: ({ defaultFeatures }) => [...defaultFeatures.filter((f) => !["relationship", "link"].includes(f.key)), LinkFeature({ enabledCollections: [] })],
+  }),
+  upload: { limits: { fileSize: 15_000_000 }, abortOnLimit: true },
+  plugins: [r2Storage({ bucket: cloudflare.env.R2, collections: { media: true } })],
   // Schema changes ship as SQL files in /migrations, applied with `wrangler d1 migrations apply`.
   db: sqliteD1Adapter({ binding: cloudflare.env.D1!, push: false }),
 });
