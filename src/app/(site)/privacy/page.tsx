@@ -17,6 +17,10 @@ export default function Page() {
           Student assessment data is stored securely, is accessible only to authorised staff and counsellors, and is never sold or shared with third
           parties for marketing.
         </p>
+        <p>
+          We use Google Analytics to understand how the website is used, such as which pages are visited. It sets cookies in your browser. Its
+          advertising features are turned off.
+        </p>
         <p>For questions, contact us at admissions@navbharatgurukul.in.</p>
       </article>
       <Animations />
