@@ -18,7 +18,7 @@
       "database_id": "32d35703-f8e9-42ab-8733-9507f9d7e629"
     }
   ],
-  "kv_namespaces": [{ "binding": "PHOTOS" }],
+  "kv_namespaces": [{ "binding": "PHOTOS", "id": "c0dd45411f7c42de9615c949f4459bdf" }],
   "observability": { "enabled": true },
   "previews": {}
 }
