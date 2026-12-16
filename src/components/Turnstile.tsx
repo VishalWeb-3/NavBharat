@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 
 declare global {
   interface Window {
-    turnstile?: { render: (el: HTMLElement, opts: { sitekey: string }) => string; remove: (id: string) => void };
+    turnstile?: { render: (el: HTMLElement, opts: { sitekey: string; theme: "light" }) => string; remove: (id: string) => void };
   }
 }
 
@@ -26,12 +26,12 @@ export default function Turnstile() {
     let id: string | undefined;
     let gone = false;
     load().then(() => {
-      if (!gone && ref.current && window.turnstile) id = window.turnstile.render(ref.current, { sitekey: SITE_KEY });
+      if (!gone && ref.current && window.turnstile) id = window.turnstile.render(ref.current, { sitekey: SITE_KEY, theme: "light" });
     });
     return () => {
       gone = true;
       if (id) window.turnstile?.remove(id);
     };
   }, []);
-  return <div ref={ref} className="min-h-[65px] sm:col-span-2" />;
+  return <div ref={ref} className="min-h-[65px]" />;
 }

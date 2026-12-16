@@ -146,4 +146,4 @@ export function Field({ label, children }: { label: string; children: React.Reac
   );
 }
 export const inputCls =
-  "w-full rounded-[6px] border border-line bg-white px-4 py-3 text-[16px] font-normal outline-none transition focus:border-ink focus:ring-2 focus:ring-yellow";
+  "min-h-[50px] w-full rounded-[6px] border border-line bg-white px-4 py-3 text-[16px] font-normal outline-none transition focus:border-ink focus:ring-2 focus:ring-yellow";

@@ -110,7 +110,9 @@ export default function EnquiryForm({ full = false }: { full?: boolean }) {
           </div>
         </>
       )}
-      <Turnstile key={attempt} />
+      <div className="sm:col-span-2">
+        <Turnstile key={attempt} />
+      </div>
       {error && <p role="alert" className="text-sm text-red-700 sm:col-span-2">{error}</p>}
       <button disabled={submitting} className="mt-2 inline-flex items-center justify-center gap-2.5 rounded-[4px] bg-ink px-5 py-4 font-medium text-white transition hover:-translate-y-0.5 disabled:opacity-60 sm:col-span-2">
         <CornerDownRight className="size-4" /> {submitting ? "Submitting…" : "Submit Enquiry"}
