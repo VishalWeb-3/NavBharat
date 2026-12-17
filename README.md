@@ -19,10 +19,11 @@ npm run build
 ## Backend (Cloudflare Workers + D1 + KV + Payload)
 
 - **Admin panel:** `/admin` (Payload). The first account must use `ADMIN_EMAIL` and is always an Administrator; add Counsellors and Content Managers from **Users**.
-  - Administrator: everything. Counsellor: read and update enquiries. Content Manager: the **Website** section only; no enquiries or student data.
+  - Administrator: everything. Counsellor: read and update enquiries. Teacher: only their own live classes and attendance. Content Manager: the **Website** section only; no enquiries or student data.
 - **Website content:** saved changes show on the next page view. Photos go to Workers KV (`PHOTOS`, free up to 1 GB); each upload is shrunk to at most 1600px and re-saved as WebP, which also removes GPS location. Videos are YouTube links. Articles without a publish date are drafts. `migrations/0006` loaded the original placeholder content.
 - **Students:** sign up at `/register` (Turnstile-checked, via `/api/register`) and log in at `/login` with mobile number + password. Assessment answers are sent to `/api/assessment-results`; the server scores them, so results can't be faked. Students see only their own data and can't open `/admin`; staff see all students and results there.
 - **Counselling requests:** the dashboard button posts to `/api/request-session` (one open request per student) and emails `ADMISSIONS_EMAIL`. Staff set status, date and remarks in `/admin`; the student sees the date, never the remarks.
+- **Live classes:** an Administrator creates a batch, sets it on each student (**Students → Batch**), adds teachers (**Users**, role Teacher) and schedules a **Live class**. Students join from their dashboard, teachers from the class in `/admin` (**Open classroom**); both land on `/classroom/<id>`, which asks `/api/join-class` for a pass. The first join saves attendance. Video runs on Cloudflare RealtimeKit, outside this Worker. A class is refused when the month could pass the 10,000 free participant-minutes (`src/lib/class-time.ts`); the estimate counts the whole batch for 15 minutes more than the class.
 - **Admission enquiries:** the public form posts to `/api/enquire`, which checks Cloudflare Turnstile, saves to D1 with status `New enquiry`, then emails `ADMISSIONS_EMAIL` through Resend. A failed email is logged; the enquiry is still saved.
 - **Database changes:** SQL files in `migrations/`, applied with Wrangler. To make one: change the Payload collection, run `npx payload migrate:create tmp` to see the SQL Payload expects, copy only the new statements into the next numbered `.sql` file, and delete the generated `tmp` files.
 
@@ -36,6 +37,8 @@ npm run build
 | `RESEND_API_KEY` | Worker secret | Resend → API Keys (Sending access) |
 | `ADMISSIONS_EMAIL` | Worker secret | who gets new-enquiry emails; comma-separate several |
 | `EMAIL_FROM` | Worker secret, optional | e.g. `Nav Bharat Gurukul <admissions@yourdomain>` once the domain is verified in Resend |
+| `REALTIME_APP_ID` | Worker secret | Cloudflare → Realtime → RealtimeKit → the app's ID |
+| `REALTIME_API_TOKEN` | Worker secret | Cloudflare API token with only the **Realtime Admin** permission |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | `.env.production` (committed) | from Cloudflare → Turnstile (public) |
 | `NEXT_PUBLIC_GA_ID` | `.env.production` (committed) | Google Analytics 4 measurement ID (public); production builds only |
 
@@ -44,6 +47,8 @@ Locally, put the secrets in `.env.development` (gitignored; a plain `.env` would
 ### First-time setup
 
 `npx wrangler kv namespace create navbharat-photos`, then put its ID next to `PHOTOS` in `wrangler.jsonc`.
+
+Live classes: create a RealtimeKit app in the dashboard and set the two `REALTIME_` secrets. It comes with the `webinar_presenter` and `webinar_viewer` presets this code uses; in `webinar_viewer`, turn off private chat and file sharing, and keep "Can request to join" for the stage.
 
 ### Commands
 

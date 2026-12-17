@@ -11,6 +11,7 @@ import { users } from "./lib/users.ts";
 import { students } from "./lib/students.ts";
 import { results } from "./lib/results.ts";
 import { counsellingRequests } from "./lib/counselling.ts";
+import { attendance, batches, liveClasses } from "./lib/live-classes.ts";
 import { kvStorage } from "./lib/photo-storage.ts";
 import { siteSettings, websiteCollections } from "./lib/website.ts";
 
@@ -29,7 +30,7 @@ export default buildConfig({
   auth: { passwordHashIterations: 100000 },
   graphQL: { disable: true },
   typescript: { outputFile: path.resolve(dirname, "payload-types.ts") },
-  collections: [enquiries, students, results, counsellingRequests, ...websiteCollections, users],
+  collections: [enquiries, students, results, counsellingRequests, liveClasses, batches, attendance, ...websiteCollections, users],
   globals: [siteSettings],
   // Links go to web addresses only: linking to a document or embedding one would need its own page-building code.
   editor: lexicalEditor({
