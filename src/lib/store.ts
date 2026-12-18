@@ -1,7 +1,8 @@
 // Browser-side calls to the student API. Payload's login sets an HTTP-only cookie, so these need no token handling.
 import type { Answers, Cluster } from "./assessment";
+import type { CareerReport } from "./report";
 
-export type Student = { id: number; name: string; cls: number; school: string; email: string; username: string };
+export type Student = { id: number; name: string; cls: number; school: string; email: string; username: string; premium?: boolean | null };
 export type Result = { id: number; createdAt: string; cls: number; scores: Record<Cluster, number> };
 
 export type SessionRequest = { status: "new" | "scheduled" | "completed" | "cancelled"; scheduledAt?: string | null };
@@ -30,6 +31,14 @@ export async function saveResult(answers: Answers): Promise<number> {
   const res = await fetch("/api/assessment-results?depth=0", { method: "POST", headers: json, body: JSON.stringify({ answers }) });
   if (!res.ok) throw new Error(await errorOf(res));
   return ((await res.json()) as { doc: Result }).doc.id;
+}
+
+/** The report with this id, or the newest. Null when logged out or there is none. Throws with a message to show on failure. */
+export async function getReport(id?: number): Promise<CareerReport | null> {
+  const res = await fetch("/api/career-report", { method: "POST", headers: json, body: JSON.stringify({ id }) });
+  if (res.status === 401 || res.status === 404) return null;
+  if (!res.ok) throw new Error(await errorOf(res));
+  return (await res.json()) as CareerReport;
 }
 
 /** The student's latest counselling request, or null. */

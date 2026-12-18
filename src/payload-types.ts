@@ -196,6 +196,10 @@ export interface Student {
   name: string;
   cls: number;
   school: string;
+  /**
+   * Opens the full report. Tick it once the student has paid.
+   */
+  premium?: boolean | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -236,6 +240,15 @@ export interface AssessmentResult {
     | boolean
     | null;
   answers:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  analysis?:
     | {
         [k: string]: unknown;
       }
@@ -688,6 +701,7 @@ export interface StudentsSelect<T extends boolean = true> {
   name?: T;
   cls?: T;
   school?: T;
+  premium?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -717,6 +731,7 @@ export interface AssessmentResultsSelect<T extends boolean = true> {
   top?: T;
   scores?: T;
   answers?: T;
+  analysis?: T;
   updatedAt?: T;
   createdAt?: T;
 }

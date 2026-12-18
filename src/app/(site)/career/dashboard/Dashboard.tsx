@@ -73,10 +73,14 @@ export default function Dashboard() {
         </div>
         <div className="rounded-[4px] bg-pink p-6">
           <Crown className="size-8" strokeWidth={1.5} />
-          <p className="mt-6 text-[22px] font-semibold">Free Plan</p>
-          <Link href="/career#plans" className="mt-1 inline-block underline">
-            Upgrade to Premium
-          </Link>
+          <p className="mt-6 text-[22px] font-semibold">{student.premium ? "Premium" : "Free Plan"}</p>
+          {student.premium ? (
+            <p className="mt-1">Your full report is open</p>
+          ) : (
+            <Link href="/career#plans" className="mt-1 inline-block underline">
+              Upgrade to Premium
+            </Link>
+          )}
         </div>
       </div>
 

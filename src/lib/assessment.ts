@@ -1,6 +1,6 @@
 // Career assessment engine: questions, scoring and career data are kept separate so each can be
-// improved independently (PRD §10). Scoring is deterministic; the AI layer will later turn these
-// scores into narrative text, never replace them.
+// improved independently (PRD §10). Scoring is deterministic; the AI layer (analysis.ts) only
+// explains the scores. The paid facts about each career are in career-details.ts, which never reaches the browser.
 
 export type Cluster = "engineering" | "defence" | "medicine" | "business" | "creative" | "research" | "law" | "education";
 export type Stage = "junior" | "senior"; // junior = Class 8–10, senior = Class 11–12
@@ -122,28 +122,18 @@ export type Career = {
   why: string;
   skills: string[];
   exams: string[];
-  roadmap: { after10: string; after12: string; graduation: string; certifications: string; opportunities: string };
 };
 
 export const careers: Career[] = [
-  { title: "Aerospace Engineer", cluster: "engineering", why: "Strong interest in maths, physics and building things.", skills: ["Mathematics", "Physics", "CAD & simulation", "Problem-solving"], exams: ["JEE Main", "JEE Advanced", "IIST Admission"],
-    roadmap: { after10: "Choose Science with PCM; join JEE foundation.", after12: "Clear JEE Main / Advanced or IIST admission.", graduation: "B.Tech Aerospace / Mechanical Engineering (IITs, IIST, PEC).", certifications: "CAD (CATIA/SolidWorks), drone-building workshops, ISRO/HAL internships.", opportunities: "ISRO, DRDO, HAL, Airbus, Boeing, private space start-ups." } },
-  { title: "Software Engineer", cluster: "engineering", why: "Enjoys logic, puzzles and creating with technology.", skills: ["Programming", "Logical reasoning", "Mathematics", "Teamwork"], exams: ["JEE Main", "BITSAT", "State CETs"],
-    roadmap: { after10: "Science with PCM; learn basic coding (Python).", after12: "JEE Main / BITSAT / state CETs.", graduation: "B.Tech Computer Science or BCA → MCA.", certifications: "Cloud and programming certifications, open-source contributions, internships.", opportunities: "Product companies, start-ups, AI/ML, cybersecurity." } },
-  { title: "Defence Officer (NDA)", cluster: "defence", why: "Values discipline, leadership and physical challenge.", skills: ["Leadership", "Physical fitness", "Decision-making", "Communication"], exams: ["NDA", "CDS", "AFCAT"],
-    roadmap: { after10: "Science (PCM preferred for Navy/Air Force); start fitness routine & NCC.", after12: "Clear NDA written exam and SSB interview.", graduation: "B.Sc / B.Tech at National Defence Academy.", certifications: "NCC 'C' certificate, adventure courses.", opportunities: "Indian Army, Navy, Air Force officer cadres." } },
-  { title: "Doctor (MBBS)", cluster: "medicine", why: "Interest in biology and a strong wish to help people.", skills: ["Biology", "Empathy", "Patience", "Memory"], exams: ["NEET-UG"],
-    roadmap: { after10: "Science with PCB.", after12: "Clear NEET-UG.", graduation: "MBBS (5.5 years) → MD / MS.", certifications: "First aid, hospital volunteering, research projects.", opportunities: "Hospitals, research, public health, armed forces medical services." } },
-  { title: "Chartered Accountant", cluster: "business", why: "Comfort with numbers and an interest in how businesses run.", skills: ["Accounting", "Analysis", "Attention to detail", "Ethics"], exams: ["CA Foundation", "CA Intermediate", "CA Final"],
-    roadmap: { after10: "Commerce with Maths (or any stream).", after12: "Register for CA Foundation.", graduation: "B.Com alongside CA articleship.", certifications: "CFA, ACCA, Excel & financial modelling.", opportunities: "Audit firms, corporate finance, taxation, own practice." } },
-  { title: "UX / Product Designer", cluster: "creative", why: "Creative mindset combined with interest in technology.", skills: ["Visual design", "Empathy", "Prototyping", "Communication"], exams: ["UCEED", "NID DAT", "NIFT"],
-    roadmap: { after10: "Any stream; build a sketching and design portfolio.", after12: "UCEED / NID DAT / NIFT entrance.", graduation: "B.Des (IITs, NID, NIFT, Srishti).", certifications: "Figma, UX research courses, design internships.", opportunities: "Tech companies, design studios, start-ups, freelancing." } },
-  { title: "Research Scientist", cluster: "research", why: "Curiosity, love of experiments and deep thinking.", skills: ["Scientific method", "Mathematics", "Writing", "Persistence"], exams: ["IISER Aptitude Test", "NEST", "CUET"],
-    roadmap: { after10: "Science (PCM or PCB); participate in olympiads.", after12: "IISER IAT / NEST / CUET.", graduation: "BS-MS (IISER, NISER) → PhD.", certifications: "KVPY-style projects, summer research fellowships.", opportunities: "Research labs, universities, ISRO, DRDO, biotech." } },
-  { title: "Lawyer / Civil Servant", cluster: "law", why: "Strong communication and interest in society and justice.", skills: ["Reasoning", "Public speaking", "Reading", "Ethics"], exams: ["CLAT", "AILET", "UPSC CSE (later)"],
-    roadmap: { after10: "Any stream (Humanities helpful); join debate clubs.", after12: "CLAT / AILET.", graduation: "5-year integrated LLB (NLUs) or any degree → UPSC.", certifications: "Moot courts, legal internships, MUNs.", opportunities: "Corporate law, judiciary, IAS/IPS, policy think tanks." } },
-  { title: "Teacher / Psychologist", cluster: "education", why: "Enjoys explaining, guiding and understanding people.", skills: ["Communication", "Empathy", "Patience", "Subject expertise"], exams: ["CUET", "CTET (later)"],
-    roadmap: { after10: "Any stream; Humanities for psychology.", after12: "CUET for central universities.", graduation: "BA/B.Sc Psychology or subject degree → B.Ed / MA.", certifications: "Counselling certifications, teaching internships.", opportunities: "Schools, counselling centres, NGOs, ed-tech." } },
+  { title: "Aerospace Engineer", cluster: "engineering", why: "Strong interest in maths, physics and building things.", skills: ["Mathematics", "Physics", "CAD & simulation", "Problem-solving"], exams: ["JEE Main", "JEE Advanced", "IIST Admission"] },
+  { title: "Software Engineer", cluster: "engineering", why: "Enjoys logic, puzzles and creating with technology.", skills: ["Programming", "Logical reasoning", "Mathematics", "Teamwork"], exams: ["JEE Main", "BITSAT", "State CETs"] },
+  { title: "Defence Officer (NDA)", cluster: "defence", why: "Values discipline, leadership and physical challenge.", skills: ["Leadership", "Physical fitness", "Decision-making", "Communication"], exams: ["NDA", "CDS", "AFCAT"] },
+  { title: "Doctor (MBBS)", cluster: "medicine", why: "Interest in biology and a strong wish to help people.", skills: ["Biology", "Empathy", "Patience", "Memory"], exams: ["NEET-UG"] },
+  { title: "Chartered Accountant", cluster: "business", why: "Comfort with numbers and an interest in how businesses run.", skills: ["Accounting", "Analysis", "Attention to detail", "Ethics"], exams: ["CA Foundation", "CA Intermediate", "CA Final"] },
+  { title: "UX / Product Designer", cluster: "creative", why: "Creative mindset combined with interest in technology.", skills: ["Visual design", "Empathy", "Prototyping", "Communication"], exams: ["UCEED", "NID DAT", "NIFT"] },
+  { title: "Research Scientist", cluster: "research", why: "Curiosity, love of experiments and deep thinking.", skills: ["Scientific method", "Mathematics", "Writing", "Persistence"], exams: ["IISER Aptitude Test", "NEST", "CUET"] },
+  { title: "Lawyer / Civil Servant", cluster: "law", why: "Strong communication and interest in society and justice.", skills: ["Reasoning", "Public speaking", "Reading", "Ethics"], exams: ["CLAT", "AILET", "UPSC CSE (later)"] },
+  { title: "Teacher / Psychologist", cluster: "education", why: "Enjoys explaining, guiding and understanding people.", skills: ["Communication", "Empathy", "Patience", "Subject expertise"], exams: ["CUET", "CTET (later)"] },
 ];
 
 export const careersFor = (c: Cluster) => careers.filter((x) => x.cluster === c);
