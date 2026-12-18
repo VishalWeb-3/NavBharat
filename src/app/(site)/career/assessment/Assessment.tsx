@@ -3,28 +3,29 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, CornerDownRight } from "lucide-react";
-import { questionsFor, stageFor, type Answers } from "@/lib/assessment";
-import { getStudent, saveResult } from "@/lib/store";
+import { profileQuestion, questionsFor, type Answers } from "@/lib/assessment";
+import { getResults, getStudent, saveResult } from "@/lib/store";
 
 const ratingLabels = ["Not at all", "A little", "Somewhat", "Mostly", "Totally me"];
 
 export default function Assessment() {
   const router = useRouter();
-  const [cls, setCls] = useState<number | null>(null);
+  const [taker, setTaker] = useState<{ id: number; cls: number; attempt: number } | null>(null);
   const [i, setI] = useState(0);
   const [answers, setAnswers] = useState<Answers>({});
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
-  // Questions depend on the class on the student's account; results are saved to it, so log in first.
+  // Questions depend on the student and their class, and change on a retake. Results are saved to the account, so log in first.
   useEffect(() => {
-    getStudent().then((s) => (s ? setCls(s.cls) : router.replace("/login?next=/career/assessment")));
+    Promise.all([getStudent(), getResults()]).then(([s, past]) => (s ? setTaker({ id: s.id, cls: s.cls, attempt: past.length }) : router.replace("/login?next=/career/assessment")));
   }, [router]);
 
-  const qs = useMemo(() => (cls ? questionsFor(stageFor(cls)) : []), [cls]);
+  const track = taker ? (answers[profileQuestion(taker.cls).id] ?? 0) : 0;
+  const qs = useMemo(() => (taker ? questionsFor(taker.cls, track, taker.id, taker.attempt) : []), [taker, track]);
   const q = qs[i];
 
-  if (!cls) return <p className="text-center text-muted">Loading…</p>;
+  if (!taker) return <p className="text-center text-muted">Loading…</p>;
 
   const pick = (v: number) => {
     setAnswers((a) => ({ ...a, [q.id]: v }));
@@ -35,14 +36,14 @@ export default function Assessment() {
     setSaving(true);
     setError("");
     try {
-      router.push(`/career/report?id=${await saveResult(answers)}`);
+      router.push(`/career/report?id=${await saveResult(Object.fromEntries(qs.map((x) => [x.id, answers[x.id]])))}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Your answers could not be saved. Please try again.");
       setSaving(false);
     }
   };
 
-  const done = Object.keys(answers).length;
+  const done = qs.filter((x) => answers[x.id] !== undefined).length; // answers for another stream stay behind if the first answer changes
   const isLast = i === qs.length - 1;
 
   return (

@@ -1,13 +1,15 @@
-// Career assessment engine: questions, scoring and career data are kept separate so each can be
+import { questions } from "./questions.ts";
+
+// Career assessment engine: questions (questions.ts), scoring and career data are kept separate so each can be
 // improved independently (PRD §10). Scoring is deterministic; the AI layer (analysis.ts) only
 // explains the scores. The paid facts about each career are in career-details.ts, which never reaches the browser.
 
 export type Cluster = "engineering" | "defence" | "medicine" | "business" | "creative" | "research" | "law" | "education";
-export type Stage = "junior" | "senior"; // junior = Class 8–10, senior = Class 11–12
 
-export type Question =
-  | { id: string; area: string; kind: "choice" | "scenario"; text: string; stage?: Stage; options: { label: string; points: Partial<Record<Cluster, number>> }[] }
-  | { id: string; area: string; kind: "rating"; text: string; stage?: Stage; cluster: Partial<Record<Cluster, number>> };
+export type Question = { id: string; slot: string; area: string; text: string; classes: [from: number, to: number]; track?: number } & (
+  | { kind: "choice" | "scenario"; options: { label: string; points: Partial<Record<Cluster, number>> }[] }
+  | { kind: "rating"; cluster: Partial<Record<Cluster, number>> }
+);
 
 export type Answers = Record<string, number>; // choice: option index; rating: 1–5
 
@@ -22,73 +24,34 @@ export const clusterNames: Record<Cluster, string> = {
   education: "Education, Psychology & Social Work",
 };
 
-export const questions: Question[] = [
-  { id: "int1", area: "Personal interests", kind: "choice", text: "On a free Sunday, which activity sounds most exciting?", options: [
-    { label: "Building a gadget or coding a small app", points: { engineering: 2, research: 1 } },
-    { label: "Outdoor adventure, trekking or a sports match", points: { defence: 2 } },
-    { label: "Drawing, music, writing or making videos", points: { creative: 2 } },
-    { label: "Planning a small business or selling something", points: { business: 2 } },
-  ] },
-  { id: "int2", area: "Personal interests", kind: "rating", text: "I enjoy understanding how the human body works.", cluster: { medicine: 1, research: 0.5 } },
-  { id: "sub1", area: "Favourite subjects", kind: "choice", text: "Which subject do you look forward to the most?", options: [
-    { label: "Mathematics", points: { engineering: 2, business: 1 } },
-    { label: "Biology", points: { medicine: 2, research: 1 } },
-    { label: "Social Science / History", points: { law: 2, education: 1 } },
-    { label: "English / Languages / Art", points: { creative: 2, education: 1 } },
-  ] },
-  { id: "acad1", area: "Academic strengths", kind: "rating", text: "I usually score well in Physics and Mathematics.", cluster: { engineering: 1, defence: 0.5, research: 0.5 } },
-  { id: "acad2", area: "Academic strengths", kind: "rating", text: "I can explain what I have learned to classmates easily.", cluster: { education: 1, law: 0.5 } },
-  { id: "hob1", area: "Hobbies & extracurriculars", kind: "choice", text: "Which club would you join first?", options: [
-    { label: "Robotics or Science club", points: { engineering: 2, research: 1 } },
-    { label: "NCC or Sports team", points: { defence: 2 } },
-    { label: "Debate or Model UN", points: { law: 2, business: 1 } },
-    { label: "Art, Drama or Photography", points: { creative: 2 } },
-  ] },
-  { id: "prob1", area: "Problem-solving", kind: "scenario", text: "Your school’s water cooler keeps breaking. What do you do?", options: [
-    { label: "Open it up and figure out what’s wrong", points: { engineering: 2 } },
-    { label: "Collect data on when and why it breaks", points: { research: 2 } },
-    { label: "Organise classmates and request the principal", points: { law: 1, business: 1 } },
-    { label: "Make a poster campaign to save water", points: { creative: 2 } },
-  ] },
-  { id: "prob2", area: "Problem-solving", kind: "rating", text: "I enjoy puzzles and tricky logical questions.", cluster: { engineering: 0.5, research: 1, defence: 0.5 } },
-  { id: "lead1", area: "Communication & leadership", kind: "scenario", text: "Your team is losing a match at half-time. You…", options: [
-    { label: "Give a pep talk and change the strategy", points: { defence: 2, business: 1 } },
-    { label: "Calmly help the player who is struggling", points: { education: 2, medicine: 1 } },
-    { label: "Analyse what the other team is doing", points: { research: 1, engineering: 1 } },
-    { label: "Lift spirits with humour and energy", points: { creative: 1, education: 1 } },
-  ] },
-  { id: "lead2", area: "Communication & leadership", kind: "rating", text: "I feel confident speaking in front of a group.", cluster: { law: 1, business: 0.5, defence: 0.5 } },
-  { id: "work1", area: "Working preferences", kind: "choice", text: "Where would you most like to work?", options: [
-    { label: "A lab, workshop or tech company", points: { engineering: 1, research: 1 } },
-    { label: "In the field — outdoors, travelling, on the move", points: { defence: 2 } },
-    { label: "A hospital or clinic helping people", points: { medicine: 2 } },
-    { label: "An office leading a team or my own company", points: { business: 2 } },
-  ] },
-  { id: "pers1", area: "Personality", kind: "rating", text: "I like routine, discipline and clear rules.", cluster: { defence: 1, law: 0.5 } },
-  { id: "pers2", area: "Personality", kind: "rating", text: "I often come up with original ideas others haven’t thought of.", cluster: { creative: 1, research: 0.5 } },
-  { id: "asp1", area: "Career aspirations", kind: "choice", text: "Which of these would make you proudest in 15 years?", options: [
-    { label: "Designing something used by millions", points: { engineering: 2, creative: 1 } },
-    { label: "Serving the nation in uniform", points: { defence: 2 } },
-    { label: "Saving lives or curing a disease", points: { medicine: 2, research: 1 } },
-    { label: "Shaping laws or public policy", points: { law: 2 } },
-  ] },
-  { id: "val1", area: "Values & work-life", kind: "choice", text: "What matters most to you in a career?", options: [
-    { label: "Helping and teaching others", points: { education: 2, medicine: 1 } },
-    { label: "High income and growth", points: { business: 2, engineering: 1 } },
-    { label: "Freedom to create", points: { creative: 2 } },
-    { label: "Discovery and knowledge", points: { research: 2 } },
-  ] },
-  { id: "sen1", area: "Academic strengths", kind: "choice", stage: "senior", text: "Which stream are you in (or plan to choose)?", options: [
-    { label: "PCM", points: { engineering: 2, defence: 1 } },
-    { label: "PCB", points: { medicine: 2, research: 1 } },
-    { label: "Commerce", points: { business: 2 } },
-    { label: "Humanities", points: { law: 1, creative: 1, education: 1 } },
-  ] },
-  { id: "jun1", area: "Favourite subjects", kind: "rating", stage: "junior", text: "I enjoy doing science experiments more than reading about them.", cluster: { engineering: 0.5, research: 1 } },
-];
+/** The questions this class may be asked, by slot. `track` is the answer to the first slot: the student's stream or favourite subject. */
+function slotsFor(cls: number, track: number): Question[][] {
+  const slots = new Map<string, Question[]>();
+  for (const q of questions) {
+    if (cls < q.classes[0] || cls > q.classes[1] || (q.track ?? track) !== track) continue;
+    slots.set(q.slot, [...(slots.get(q.slot) ?? []), q]);
+  }
+  return [...slots.values()];
+}
+/** Always the first question. Its answer decides the track. */
+export const profileQuestion = (cls: number) => slotsFor(cls, 0)[0][0];
 
-export const stageFor = (cls: number): Stage => (cls >= 11 ? "senior" : "junior");
-export const questionsFor = (stage: Stage) => questions.filter((q) => !q.stage || q.stage === stage);
+// FNV-1a: spreads neighbouring student ids evenly. Not for security.
+const hash = (s: string) => [...s].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
+
+/** One question per slot, chosen for this student. Each new attempt moves every slot on to its next question. */
+export const questionsFor = (cls: number, track: number, student: number, attempt: number): Question[] =>
+  slotsFor(cls, track).map((qs) => qs[((hash(`${student}:${qs[0].slot}`) >>> 8) + attempt) % qs.length]);
+
+const isValid = (q: Question, v: unknown) => Number.isInteger(v) && (q.kind === "rating" ? (v as number) >= 1 && (v as number) <= 5 : (v as number) >= 0 && (v as number) < q.options.length);
+
+/** The questions these answers complete, one per slot open to this class and track. Null when a slot has no valid answer. */
+export function answeredQuestions(cls: number, answers: Record<string, unknown>): Question[] | null {
+  const first = profileQuestion(cls);
+  if (!isValid(first, answers[first.id])) return null;
+  const found = slotsFor(cls, answers[first.id] as number).map((qs) => qs.find((q) => isValid(q, answers[q.id])));
+  return found.every((q) => q !== undefined) ? found : null;
+}
 
 /** Returns 0–100 per cluster: points earned / points possible for that cluster. */
 export function score(qs: Question[], answers: Answers): Record<Cluster, number> {

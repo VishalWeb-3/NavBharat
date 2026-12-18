@@ -1,4 +1,5 @@
-import { clusterNames, questionsFor, ranked, recommend, stageFor, type Answers, type Cluster } from "./assessment.ts";
+import { clusterNames, ranked, recommend, type Answers, type Cluster } from "./assessment.ts";
+import { questions } from "./questions.ts";
 
 // The AI layer: it explains a student's scores in plain words. Scores, careers, exams and colleges never come from it.
 
@@ -32,7 +33,7 @@ const ratings = ["not at all", "a little", "somewhat", "mostly", "totally"];
 
 /** What the AI is given: class, answers and scores. No name, school or contact details. */
 export function aiInput(cls: number, answers: Answers, scores: Record<Cluster, number>) {
-  const answered = questionsFor(stageFor(cls)).map((q) => `- ${q.text} → ${q.kind === "rating" ? ratings[answers[q.id] - 1] : q.options[answers[q.id]]?.label}`);
+  const answered = questions.filter((q) => q.id in answers).map((q) => `- ${q.text} → ${q.kind === "rating" ? ratings[answers[q.id] - 1] : q.options[answers[q.id]]?.label}`);
   const user = [
     `Class: ${cls}`,
     `Answers:\n${answered.join("\n")}`,

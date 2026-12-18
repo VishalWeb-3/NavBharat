@@ -20,11 +20,22 @@ export default function Dashboard() {
   useEffect(() => {
     getStudent().then((s) => (s ? setStudent(s) : router.replace("/login?next=/career/dashboard")));
     getResults().then(setResults);
-    getSessionRequest().then(setSession);
     const h = new Date().getHours(); // client-only: avoids server/client time mismatch
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the clock is only read on the client
     setGreet(h < 12 ? "Good Morning" : h < 17 ? "Good Afternoon" : "Good Evening");
   }, [router]);
+
+  useEffect(() => {
+    // Checked again while the page is open, so a meeting shows soon after staff schedule it. A failed check keeps what is on screen.
+    const check = () => document.visibilityState === "visible" && getSessionRequest().then((s) => s && setSession(s)).catch(() => {});
+    check();
+    const timer = setInterval(check, 20_000);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, []);
 
   const askForSession = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -68,8 +79,9 @@ export default function Dashboard() {
           <Video className="size-7" strokeWidth={1.5} /> 1-to-1 Mentor Session
         </h2>
         {session?.status === "scheduled" && session.scheduledAt ? (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-5">
+          <div role="status" className="mt-4 flex flex-wrap items-center justify-between gap-5">
             <div>
+              <p className="mb-2 font-medium">Your meeting has been scheduled ✓</p>
               <p className="text-[18px] font-medium">{new Date(session.scheduledAt).toLocaleString("en-IN", { dateStyle: "full", timeStyle: "short" })}</p>
               <p className="mt-1 text-[#484848]">With {session.mentorName ?? "your mentor"}, on Google Meet. Use your full name when you join.</p>
             </div>
