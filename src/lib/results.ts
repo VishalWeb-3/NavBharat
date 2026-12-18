@@ -1,21 +1,16 @@
 import { APIError, type CollectionConfig, type FieldAccess } from "payload";
-import { clusterNames, questionsFor, ranked, score, stageFor, type Answers, type Cluster } from "./assessment.ts";
+import { answeredQuestions, clusterNames, ranked, score, type Answers, type Cluster } from "./assessment.ts";
 import { hasRole } from "./users.ts";
 
 const isStaff = hasRole("administrator", "counsellor");
 
-/** Keeps only answers to this stage's questions, and throws unless every question has a valid answer. */
-export function cleanAnswers(cls: number, input: unknown): Answers {
-  const qs = questionsFor(stageFor(cls));
-  const raw = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
-  const out: Answers = {};
-  for (const q of qs) {
-    const v = raw[q.id];
-    const ok = Number.isInteger(v) && (q.kind === "rating" ? (v as number) >= 1 && (v as number) <= 5 : (v as number) >= 0 && (v as number) < q.options.length);
-    if (!ok) throw new APIError("Answer every question before submitting.", 400, null, true);
-    out[q.id] = v as number;
-  }
-  return out;
+/** Scores the answers on the server. Keeps one valid answer per slot, and throws if any is missing. */
+export function scoreAnswers(cls: number, input: unknown): { answers: Answers; scores: Record<Cluster, number> } {
+  const raw = (input && typeof input === "object" ? input : {}) as Answers;
+  const qs = answeredQuestions(cls, raw);
+  if (!qs) throw new APIError("Answer every question before submitting.", 400, null, true);
+  const answers = Object.fromEntries(qs.map((q) => [q.id, raw[q.id]]));
+  return { answers, scores: score(qs, answers) };
 }
 
 // One row per completed assessment. The browser sends only answers; the server scores them, so results can't be faked.
@@ -35,8 +30,7 @@ export const results: CollectionConfig = {
       ({ data, req, operation }) => {
         if (operation !== "create" || req.user?.collection !== "students") return data;
         const cls = req.user.cls as number;
-        const answers = cleanAnswers(cls, data.answers);
-        const scores = score(questionsFor(stageFor(cls)), answers);
+        const { answers, scores } = scoreAnswers(cls, data.answers);
         return { student: req.user.id, cls, answers, scores, top: ranked(scores)[0][0] };
       },
     ],

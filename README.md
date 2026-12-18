@@ -13,7 +13,7 @@ npm run build
 
 - Website content staff edit in `/admin`: defined in `src/lib/website.ts`, read by pages through `src/lib/site-data.ts`
 - Fixed copy (career page, plans, menu) and fallback stock photos: `src/lib/content.ts`
-- Career assessment questions, scoring and careers: `src/lib/assessment.ts`
+- Career assessment: the question bank is `src/lib/questions.ts`; choosing questions, scoring and careers are in `src/lib/assessment.ts`. Each student gets 18 questions: first their stream (Classes 11–12) or favourite subject (8–10), then one from each slot that suits that answer and their class, picked by student id and changed on every retake. Every question in a slot carries the same points, so scores stay comparable.
 - Page animations (data-attribute driven): `src/components/Animations.tsx`
 
 ## Backend (Cloudflare Workers + D1 + KV + Payload)
