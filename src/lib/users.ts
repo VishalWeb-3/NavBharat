@@ -4,6 +4,7 @@ export const roles = [
   { label: "Administrator", value: "administrator" },
   { label: "Counsellor", value: "counsellor" },
   { label: "Content Manager", value: "content-manager" },
+  { label: "Teacher", value: "teacher" },
 ] as const;
 export type Role = (typeof roles)[number]["value"];
 
@@ -40,6 +41,7 @@ export const users: CollectionConfig = {
     ],
   },
   fields: [
+    { name: "name", type: "text", maxLength: 120, admin: { description: "Students see this name in live classes." } },
     {
       name: "role",
       type: "select",

@@ -73,6 +73,16 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
       <Field label="Password *">
         <input required type="password" name="password" minLength={8} className={inputCls} autoComplete={mode === "login" ? "current-password" : "new-password"} />
       </Field>
+      {mode === "register" && (
+        <label className="flex items-start gap-3 text-[15px]">
+          <input required type="checkbox" name="consent" value="yes" className="mt-1 size-4 shrink-0" />
+          <span>
+            I am the student&apos;s parent or guardian, or I have their permission to sign up. I agree to the{" "}
+            <Link href="/privacy" target="_blank" className="underline">Privacy Policy</Link> and{" "}
+            <Link href="/terms" target="_blank" className="underline">Terms</Link>.
+          </span>
+        </label>
+      )}
       {mode === "register" && <Turnstile key={attempt} />}
       {error && (
         <p role="alert" className="rounded-[4px] bg-pink px-4 py-3 text-[15px]">
@@ -98,6 +108,11 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
           </h2>
           <p className="mt-2 text-muted">{mode === "login" ? "You're logged in." : "Your account is ready."}</p>
         </dialog>
+      )}
+      {mode === "login" && (
+        <p className="text-center text-[15px] text-muted">
+          Forgot your password? <Link href="/contact" className="font-medium text-ink underline">Contact the school</Link> to reset it.
+        </p>
       )}
       <p className="text-center text-[15px] text-muted">
         {mode === "login" ? "New here? " : "Already registered? "}

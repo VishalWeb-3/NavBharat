@@ -2,6 +2,7 @@ import { PageHero, SectionHead, container } from "@/components/ui";
 import { Faq } from "@/components/sections";
 import EnquiryForm from "@/components/EnquiryForm";
 import Animations from "@/components/Animations";
+import { getSite } from "@/lib/site-data";
 import { toneBg, type Tone } from "@/lib/content";
 
 export const metadata = { title: "Admissions", description: "Apply for Class IX, Class XI, JEE and NDA programmes at Nav Bharat Gurukul." };
@@ -13,11 +14,12 @@ const steps: [string, string, Tone][] = [
   ["Confirm Admission", "Complete documentation and fee formalities to secure the seat.", "pink"],
 ];
 
-export default function Admissions() {
+export default async function Admissions() {
+  const { admissionYear } = await getSite();
   return (
     <>
       <PageHero
-        note="Admissions 2027–28"
+        note={`Admissions ${admissionYear}`}
         title="Begin Your Journey with Us"
         text="Admissions are open for Class IX and Class XI (Science), with integrated JEE and NDA preparation and residential options."
       />

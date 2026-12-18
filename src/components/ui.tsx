@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CornerDownRight } from "lucide-react";
-import { people, toneBg, type Tone } from "@/lib/content";
+import { toneBg, type Tone } from "@/lib/content";
 
 export function Button({
   href,
@@ -105,18 +105,6 @@ export function Logo({ light = false }: { light?: boolean }) {
         <span className="text-muted">Gurukul</span>
       </span>
     </Link>
-  );
-}
-
-export function Avatars({ count = 4, size = "size-10", extra }: { count?: number; size?: string; extra?: string }) {
-  return (
-    <div className="flex items-center">
-      {people.slice(0, count).map((src, i) => (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img key={src} src={src} alt="" className={`${size} -ml-3 rounded-full border-2 border-white object-cover first:ml-0`} style={{ zIndex: count - i }} />
-      ))}
-      {extra && <span className={`${size} -ml-3 grid place-items-center rounded-full border-2 border-white bg-white/90 text-sm font-semibold`}>{extra}</span>}
-    </div>
   );
 }
 

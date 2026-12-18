@@ -3,15 +3,20 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ClipboardList, FileText, CalendarCheck, Crown, CornerDownRight } from "lucide-react";
+import { ClipboardList, FileText, CalendarCheck, Crown, Video, CornerDownRight } from "lucide-react";
 import { clusterNames, ranked } from "@/lib/assessment";
-import { getResults, getSessionRequest, getStudent, logout, requestSession, type Result, type SessionRequest, type Student } from "@/lib/store";
+import { classWindow } from "@/lib/class-time";
+import { getLiveClasses, getResults, getSessionRequest, getStudent, joinClass, logout, requestSession, type LiveClass, type Result, type SessionRequest, type Student } from "@/lib/store";
 
 export default function Dashboard() {
   const router = useRouter();
   const [student, setStudent] = useState<Student | null>(null);
   const [results, setResults] = useState<Result[]>([]);
   const [session, setSession] = useState<SessionRequest | null>(null);
+  const [classes, setClasses] = useState<LiveClass[]>([]);
+  const [now, setNow] = useState(0);
+  const [joining, setJoining] = useState(0); // id of the class being opened
+  const [classError, setClassError] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [greet, setGreet] = useState("Welcome");
@@ -20,9 +25,13 @@ export default function Dashboard() {
     getStudent().then((s) => (s ? setStudent(s) : router.replace("/login?next=/career/dashboard")));
     getResults().then(setResults);
     getSessionRequest().then(setSession);
+    const refresh = () => getLiveClasses().then((c) => (setClasses(c), setNow(Date.now())));
+    refresh();
+    const timer = setInterval(refresh, 60_000); // so Join appears without reloading the page
     const h = new Date().getHours(); // client-only: avoids server/client time mismatch
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the clock is only read on the client
     setGreet(h < 12 ? "Good Morning" : h < 17 ? "Good Afternoon" : "Good Evening");
+    return () => clearInterval(timer);
   }, [router]);
 
   const askForSession = async () => {
@@ -35,6 +44,18 @@ export default function Dashboard() {
       setError(err instanceof Error ? err.message : "Your request could not be sent. Please try again.");
     } finally {
       setSending(false);
+    }
+  };
+
+  const join = async (id: number) => {
+    setJoining(id);
+    setClassError("");
+    try {
+      window.location.assign(await joinClass(id));
+    } catch (err) {
+      setClassError(err instanceof Error ? err.message : "The class could not be opened. Please try again.");
+    } finally {
+      setJoining(0);
     }
   };
 
@@ -60,6 +81,39 @@ export default function Dashboard() {
         </Link>
       </div>
 
+      {student.batch && (
+        <section className="mt-10 rounded-[10px] border border-line p-6">
+          <h2 className="flex items-center gap-3 text-[24px] font-semibold">
+            <Video className="size-7" strokeWidth={1.5} /> Live Classes
+          </h2>
+          {classes.length ? (
+            <ul className="mt-4 divide-y divide-line">
+              {classes.map((c) => (
+                <li key={c.id} className="flex flex-wrap items-center justify-between gap-4 py-4">
+                  <div>
+                    <p className="font-medium">{c.title}</p>
+                    <p className="text-[14px] text-muted">
+                      {new Date(c.startsAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })} · {c.minutes} minutes
+                    </p>
+                  </div>
+                  {now >= classWindow(c.startsAt, c.minutes).opens ? (
+                    <button onClick={() => join(c.id)} disabled={joining > 0} className="rounded-[4px] bg-yellow px-5 py-2.5 font-medium disabled:opacity-60">
+                      {joining === c.id ? "Opening…" : "Join Class"}
+                    </button>
+                  ) : (
+                    <span className="text-[14px] text-muted">Opens 10 minutes before</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-4 text-muted">No classes scheduled right now.</p>
+          )}
+          {classError && <p role="alert" className="mt-4 rounded-[4px] bg-pink px-4 py-3 text-[15px]">{classError}</p>}
+          <p className="mt-4 text-[14px] text-muted">Classes open in Google Meet. Join with your full name, so the teacher knows who to let in.</p>
+        </section>
+      )}
+
       <div className="mt-10 grid gap-5 md:grid-cols-3">
         <div className="rounded-[4px] bg-green p-6">
           <ClipboardList className="size-8" strokeWidth={1.5} />
@@ -73,10 +127,14 @@ export default function Dashboard() {
         </div>
         <div className="rounded-[4px] bg-pink p-6">
           <Crown className="size-8" strokeWidth={1.5} />
-          <p className="mt-6 text-[22px] font-semibold">Free Plan</p>
-          <Link href="/career#plans" className="mt-1 inline-block underline">
-            Upgrade to Premium
-          </Link>
+          <p className="mt-6 text-[22px] font-semibold">{student.premium ? "Premium" : "Free Plan"}</p>
+          {student.premium ? (
+            <p className="mt-1">Your full report is open</p>
+          ) : (
+            <Link href="/career#plans" className="mt-1 inline-block underline">
+              Upgrade to Premium
+            </Link>
+          )}
         </div>
       </div>
 

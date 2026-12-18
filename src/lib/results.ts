@@ -1,4 +1,4 @@
-import { APIError, type CollectionConfig } from "payload";
+import { APIError, type CollectionConfig, type FieldAccess } from "payload";
 import { clusterNames, questionsFor, ranked, score, stageFor, type Answers, type Cluster } from "./assessment.ts";
 import { hasRole } from "./users.ts";
 
@@ -47,5 +47,7 @@ export const results: CollectionConfig = {
     { name: "top", label: "Top interest", type: "select", required: true, index: true, options: (Object.keys(clusterNames) as Cluster[]).map((c) => ({ label: clusterNames[c], value: c })) },
     { name: "scores", type: "json", required: true },
     { name: "answers", type: "json", required: true, admin: { readOnly: true } },
+    // Holds paid text, so students get theirs only through /api/career-report.
+    { name: "analysis", label: "AI analysis", type: "json", access: { read: isStaff as FieldAccess }, admin: { readOnly: true } },
   ],
 };

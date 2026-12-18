@@ -1,19 +1,19 @@
 import { Phone, MessageCircle, Mail, MapPin } from "lucide-react";
-import { site } from "@/lib/content";
+import { getSite } from "@/lib/site-data";
 import { PageHero, container } from "@/components/ui";
 import EnquiryForm from "@/components/EnquiryForm";
 import Animations from "@/components/Animations";
 
 export const metadata = { title: "Contact Us", description: "Call, WhatsApp or visit Nav Bharat Gurukul, or send an admission enquiry." };
 
-const cards = [
-  { icon: Phone, title: "Call Us", value: site.phone, href: `tel:${site.phone.replace(/\s/g, "")}`, tone: "bg-yellow" },
-  { icon: MessageCircle, title: "WhatsApp", value: "Chat with admissions", href: `https://wa.me/${site.whatsapp}`, tone: "bg-green" },
-  { icon: Mail, title: "Email", value: site.email, href: `mailto:${site.email}`, tone: "bg-blue" },
-  { icon: MapPin, title: "Visit", value: site.address, href: "#map", tone: "bg-pink" },
-];
-
-export default function Contact() {
+export default async function Contact() {
+  const site = await getSite();
+  const cards = [
+    { icon: Phone, title: "Call Us", value: site.phone, href: `tel:${site.phone.replace(/\s/g, "")}`, tone: "bg-yellow" },
+    { icon: MessageCircle, title: "WhatsApp", value: "Chat with admissions", href: `https://wa.me/${site.whatsapp}`, tone: "bg-green" },
+    { icon: Mail, title: "Email", value: site.email, href: `mailto:${site.email}`, tone: "bg-blue" },
+    { icon: MapPin, title: "Visit", value: site.address, href: "#map", tone: "bg-pink" },
+  ];
   return (
     <>
       <PageHero note="Contact Us" title="We'd Love to Hear from You" text="Questions about admissions, programmes or career counselling? Reach out — we usually reply within a day." />
@@ -37,7 +37,7 @@ export default function Contact() {
           data-reveal
           className="min-h-[420px] w-full rounded-[10px] border border-line"
           loading="lazy"
-          src="https://www.google.com/maps?q=Jaipur,Rajasthan&output=embed"
+          src={`https://www.google.com/maps?q=${encodeURIComponent(site.address)}&output=embed`}
         />
       </section>
       <Animations />

@@ -4,21 +4,35 @@ import Script from "next/script";
 import "../globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { nav } from "@/lib/content";
+import { getProgrammes, getSite } from "@/lib/site-data";
+
+// Pages show what staff last saved in /admin, so none can be built ahead of time.
+export const dynamic = "force-dynamic";
 
 const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"] });
 const hand = Just_Me_Again_Down_Here({ variable: "--font-hand", subsets: ["latin"], weight: "400" });
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL;
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID; // only in .env.production, so local visits are not counted
 
-export const metadata: Metadata = {
-  title: { default: "Nav Bharat Gurukul — Knowledge, Discipline & Direction", template: "%s | Nav Bharat Gurukul" },
-  description:
-    "Nav Bharat Gurukul: CBSE Class IX & XI, JEE and NDA preparation, residential campus, and an AI-assisted career counselling platform for Classes 8–12.",
-  // shortcut: draft for design review with placeholder content — remove before the real launch.
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { seoTitle, seoDescription } = await getSite();
+  return {
+    title: { default: seoTitle, template: "%s | Nav Bharat Gurukul" },
+    description: seoDescription,
+    // Google may list the site only once NEXT_PUBLIC_SITE_URL (the school's own address) is set in .env.production.
+    ...(SITE_URL ? { metadataBase: new URL(SITE_URL), openGraph: { siteName: "Nav Bharat Gurukul", type: "website", locale: "en_IN" } } : { robots: { index: false, follow: false } }),
+  };
+}
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const programmes = await getProgrammes();
+  const menu = nav.flatMap((item) => {
+    if (item.href) return [{ label: item.label, href: item.href }];
+    const children = programmes.filter((p) => p.section === item.section).map((p) => ({ label: p.title, href: `/${p.section}/${p.slug}` }));
+    return children.length ? [{ label: item.label, href: children[0].href, children }] : [];
+  });
   return (
     <html lang="en" className={`${bricolage.variable} ${hand.variable}`} suppressHydrationWarning>
       <head>
@@ -26,7 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
       </head>
       <body className="flex min-h-dvh flex-col">
-        <Navbar />
+        <Navbar nav={menu} />
         <main className="flex-1">{children}</main>
         <Footer />
         {GA_ID && (

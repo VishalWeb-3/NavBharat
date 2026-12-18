@@ -1,4 +1,4 @@
-/* eslint-disable @next/next/no-img-element -- shortcut: plain <img> for remote stock photos; switch to next/image once real assets are in the CMS/R2 */
+/* eslint-disable @next/next/no-img-element -- shortcut: plain <img> for remote stock photos; switch to next/image once real assets are in the CMS */
 import Link from "next/link";
 import {
   Award, BookOpenCheck, Compass, GraduationCap, Rocket, Plus, CornerDownRight, LayoutDashboard, ClipboardList, FileText, Route,
@@ -6,10 +6,12 @@ import {
   MessageCircle, Phone, MapPin,
 } from "lucide-react";
 import {
-  img, people, programmes, whyChoose, stats, facilities, testimonials, faqs, articles, careerFeatures, plans, site, toneBg,
-  type Programme, type Tone,
+  img, careerFeatures, plans, toneBg,
+  type Tone,
 } from "@/lib/content";
-import { Asterisk, Avatars, Button, Flower, Logo, Note, SectionHead, Tag, container } from "./ui";
+import { articleDate, getArticles, getFacilities, getFaqs, getHighlights, getProgrammes, getSite, getTestimonials, lines, photoUrl } from "@/lib/site-data";
+import type { Article } from "@/payload-types";
+import { Asterisk, Button, Flower, Logo, Note, SectionHead, Tag, container } from "./ui";
 import Carousel from "./Carousel";
 import EnquiryForm from "./EnquiryForm";
 
@@ -23,7 +25,8 @@ function Doodle({ children, className }: { children: React.ReactNode; className:
   );
 }
 
-export function Hero() {
+export async function Hero() {
+  const site = await getSite();
   return (
     <section className="relative overflow-hidden pt-[120px] md:pt-[140px]">
       <div className="grid-bg grid-fade absolute inset-x-0 top-0 h-[700px]" />
@@ -41,13 +44,14 @@ export function Hero() {
       </Doodle>
 
       <div data-hero className="relative mx-auto max-w-5xl px-5 text-center">
-        <div className="mx-auto flex w-fit items-center gap-3">
-          <svg viewBox="0 0 30 30" className="hidden size-7 -translate-y-2 sm:block" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden>
-            <path d="M15 3v6M5 8l4 4M3 18h6" />
-          </svg>
-          <Avatars count={4} />
-          <span className="text-[16px] md:text-[20px]">Trusted by 1,000+ families</span>
-        </div>
+        {site.families && (
+          <div className="mx-auto flex w-fit items-center gap-3">
+            <svg viewBox="0 0 30 30" className="hidden size-7 -translate-y-2 sm:block" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden>
+              <path d="M15 3v6M5 8l4 4M3 18h6" />
+            </svg>
+            <span className="text-[16px] md:text-[20px]">Trusted by {site.families} families</span>
+          </div>
+        )}
         <h1 className="mt-6 text-[44px] leading-[1.04] font-bold sm:text-[60px] lg:text-[80px]">
           Building Future Leaders
           <br />
@@ -59,8 +63,7 @@ export function Hero() {
           </span>
         </h1>
         <p className="mx-auto mt-6 max-w-2xl text-[18px] text-[#484848] md:text-[20px]">
-          A CBSE institution for Classes IX &amp; XI with integrated JEE and NDA preparation, a disciplined residential campus and a career discovery
-          platform for every student.
+          {site.intro}
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Button href="/admissions">Explore Admissions</Button>
@@ -74,7 +77,7 @@ export function Hero() {
         <div className="grid gap-5">
           <div data-reveal className="relative flex min-h-[240px] flex-col justify-between rounded-[4px] bg-green p-6">
             <div className="flex items-center">
-              <Avatars count={3} size="size-16" extra="40+" />
+              {site.faculty ? <p className="text-[56px] leading-none font-bold">{site.faculty}</p> : <GraduationCap className="size-12" strokeWidth={1.4} />}
               <svg viewBox="0 0 60 60" className="ml-auto size-12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden>
                 <path d="M50 6C46 30 30 44 10 48" />
                 <path d="M18 40l-8 8 10 3" />
@@ -88,13 +91,13 @@ export function Hero() {
           </div>
         </div>
         <div data-reveal="scale" className="group relative min-h-[420px] overflow-hidden rounded-[4px]">
-          <img src={img.classroom} alt="Students in a Nav Bharat Gurukul classroom" className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105" />
+          <img src={photoUrl(site.homePhoto, img.classroom)} alt="Students in a classroom" className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
           <p className="absolute right-6 bottom-6 left-6 text-[26px] leading-tight font-semibold text-white">Concept-based learning in small, focused batches.</p>
         </div>
         <div data-reveal className="relative flex min-h-[420px] flex-col overflow-hidden rounded-[4px] bg-yellow p-6">
           <p className="text-[26px] leading-tight font-semibold">Every student deserves discipline, direction and individual attention.</p>
-          <img src={img.studentGirl} alt="" className="mt-auto ml-auto h-[230px] w-[78%] translate-y-6 rounded-t-[200px] object-cover" />
+          <img src={photoUrl(site.studentPhoto, img.studentGirl)} alt="" className="mt-auto ml-auto h-[230px] w-[78%] translate-y-6 rounded-t-[200px] object-cover" />
         </div>
       </div>
     </section>
@@ -132,24 +135,25 @@ export function OfferMarquee() {
 
 /* ---------------- About + stats ---------------- */
 
-export function AboutStats() {
+export async function AboutStats() {
+  const site = await getSite();
   return (
     <section className={`${container} grid gap-12 py-16 lg:grid-cols-[1fr_2fr]`}>
       <div className="lg:sticky lg:top-32 lg:self-start">
-        <Avatars count={4} size="size-9" />
-        <p className="mt-2 text-[20px] font-medium">Join 1,000+ learners</p>
+        {site.families && (
+          <p className="text-[20px] font-medium">Trusted by {site.families} families</p>
+        )}
         <Note className="mt-10 ml-20 hidden lg:inline-flex" flip>
           About Nav Bharat Gurukul
         </Note>
       </div>
       <div>
         <p data-words className="text-[28px] leading-[1.25] font-semibold md:text-[40px]">
-          Nav Bharat Gurukul blends the timeless values of the Indian gurukul with modern, concept-based education. Our vision is to build
-          disciplined, confident and capable young leaders — equipped with strong academics, sharp minds and a clear direction for life.
+          {site.about}
         </p>
         <div className="mt-20 space-y-14">
-          {stats.map((s) => (
-            <div key={s.label} data-reveal>
+          {site.stats?.map((s) => (
+            <div key={s.id} data-reveal>
               <p className="text-[56px] leading-none font-bold md:text-[64px]">
                 <span data-count={s.value}>{s.value}</span>
                 {s.suffix}
@@ -158,7 +162,7 @@ export function AboutStats() {
               <div className="relative mt-8 h-12">
                 <div className="checker absolute inset-0 opacity-30" />
                 <div data-bar={s.value} className="checker absolute inset-y-0 left-0" style={{ width: `${s.value}%` }}>
-                  <img src={s.image} alt="" loading="lazy" className="absolute -top-6 right-0 size-24 translate-x-1/2 rounded-[4px] object-cover shadow-lg" />
+                  {photoUrl(s.photo, s.stockPhoto) && <img src={photoUrl(s.photo, s.stockPhoto)} alt="" loading="lazy" className="absolute -top-6 right-0 size-24 translate-x-1/2 rounded-[4px] object-cover shadow-lg" />}
                 </div>
               </div>
             </div>
@@ -183,7 +187,7 @@ export function CourseCard({
   who: string;
   title: string;
   text: string;
-  image: string;
+  image?: string;
   tags: [string, Tone][];
   href: string;
   className?: string;
@@ -218,9 +222,14 @@ export function CourseCard({
   );
 }
 
-export const programmeHref = (p: Programme) => `/${p.section}/${p.slug}`;
+// Tag colours follow the card's position, so staff only type the words.
+const cardTones: Tone[][] = [["blue", "yellow"], ["green", "pink"], ["yellow", "blue"], ["green", "pink"]];
+const whyTones: Tone[][] = [["blue", "yellow"], ["green", "pink"], ["yellow", "green"], ["pink", "blue"], ["green", "yellow"], ["blue", "pink"]];
+const tagged = (text: string, tones: Tone[]) => lines(text).map((t, i): [string, Tone] => [t, tones[i % tones.length]]);
+export const programmeTags = (text: string, position: number) => tagged(text, cardTones[position % cardTones.length]);
 
-export function ProgrammeCarousel() {
+export async function ProgrammeCarousel() {
+  const programmes = await getProgrammes();
   return (
     <section className="relative overflow-hidden bg-cream py-24">
       <div className="grid-bg absolute inset-0" />
@@ -235,9 +244,9 @@ export function ProgrammeCarousel() {
             </div>
           }
         >
-          {programmes.map((p) => (
+          {programmes.map((p, i) => (
             <div key={p.slug} className="w-[86vw] shrink-0 snap-start sm:w-[560px]">
-              <CourseCard who={p.audience} title={p.title} text={p.short} image={p.image} tags={p.tags} href={programmeHref(p)} className="h-full" />
+              <CourseCard who={p.audience} title={p.title} text={p.short} image={photoUrl(p.photo, p.stockPhoto)} tags={programmeTags(p.tags, i)} href={`/${p.section}/${p.slug}`} className="h-full" />
             </div>
           ))}
           <div className="w-[86vw] shrink-0 snap-start sm:w-[560px]">
@@ -262,14 +271,16 @@ export function ProgrammeCarousel() {
   );
 }
 
-export function WhyChoose() {
+export async function WhyChoose() {
+  const highlights = await getHighlights();
+  if (!highlights.length) return null;
   return (
     <section className={`${container} py-28`}>
       <SectionHead title="Why Choose Nav Bharat Gurukul?" note="Our Promise" />
       <div className="mt-16 grid gap-5 lg:grid-cols-2">
-        {whyChoose.map((w) => (
-          <div key={w.title} data-reveal>
-            <CourseCard who="Every Student" title={w.title} text={w.text} image={w.image} tags={w.tags} href="/about" className="h-full" />
+        {highlights.map((w, i) => (
+          <div key={w.id} data-reveal>
+            <CourseCard who="Every Student" title={w.title} text={w.text} image={photoUrl(w.photo, w.stockPhoto)} tags={tagged(w.tags, whyTones[i % whyTones.length])} href="/about" className="h-full" />
           </div>
         ))}
       </div>
@@ -285,10 +296,10 @@ export function WhyChoose() {
 /* ---------------- Career platform ---------------- */
 
 const clusters = [
-  { name: "Engineering & Tech", icon: Cpu, tone: "blue" as Tone, n: 18 },
-  { name: "Defence Services", icon: Shield, tone: "green" as Tone, n: 9 },
-  { name: "Medicine & Health", icon: HeartPulse, tone: "pink" as Tone, n: 14 },
-  { name: "Business & Commerce", icon: Briefcase, tone: "yellow" as Tone, n: 16 },
+  { name: "Engineering & Tech", icon: Cpu, tone: "blue" as Tone },
+  { name: "Defence Services", icon: Shield, tone: "green" as Tone },
+  { name: "Medicine & Health", icon: HeartPulse, tone: "pink" as Tone },
+  { name: "Business & Commerce", icon: Briefcase, tone: "yellow" as Tone },
 ];
 
 export function DashboardMock() {
@@ -312,13 +323,13 @@ export function DashboardMock() {
             ))}
           </nav>
           <div className="mt-auto flex items-center gap-2 pt-20 text-[14px] font-medium">
-            <img src={people[1]} alt="" loading="lazy" className="size-8 rounded-full object-cover" /> Aarav Sharma
+            <span className="grid size-8 place-items-center rounded-full bg-yellow">A</span> Example student
           </div>
         </aside>
         <div className="bg-cream p-5 md:p-7">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-[24px] font-semibold">Hi Aarav! Good Afternoon!</p>
+              <p className="text-[24px] font-semibold">Hi there! Good Afternoon!</p>
               <p className="text-[15px] text-muted">Let&apos;s discover your future today.</p>
             </div>
             <div className="hidden items-center gap-2 sm:flex">
@@ -338,7 +349,6 @@ export function DashboardMock() {
                   <c.icon className="size-5" />
                 </span>
                 <p className="mt-3 text-[15px] font-semibold">{c.name}</p>
-                <p className="mt-4 text-[13px] text-muted">{c.n} careers available</p>
               </div>
             ))}
           </div>
@@ -441,16 +451,21 @@ export function Pricing() {
 
 const facilityIcons = { School, FlaskConical, BedDouble, UtensilsCrossed, Trophy, Library };
 
-export function Facilities({ withImages = false }: { withImages?: boolean }) {
+const facilityTones: Tone[] = ["yellow", "green", "pink", "blue", "cream", "mint"];
+
+export async function Facilities({ withImages = false }: { withImages?: boolean }) {
+  const facilities = await getFacilities();
+  if (!facilities.length) return null;
   return (
     <section className={`${container} py-24`}>
       <SectionHead title="Campus & Hostel Facilities" note="Life at NBG" noteSide="left" />
       <div className="mt-16 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {facilities.map((f) => {
-          const Icon = facilityIcons[f.icon as keyof typeof facilityIcons];
+        {facilities.map((f, i) => {
+          const Icon = facilityIcons[f.icon];
+          const image = photoUrl(f.photo, f.stockPhoto);
           return (
-            <div key={f.title} data-reveal className={`overflow-hidden rounded-[4px] ${toneBg[f.tone]}`}>
-              {withImages && <img src={f.image} alt={f.title} loading="lazy" className="aspect-[16/10] w-full object-cover" />}
+            <div key={f.id} data-reveal className={`overflow-hidden rounded-[4px] ${toneBg[facilityTones[i % facilityTones.length]]}`}>
+              {withImages && image && <img src={image} alt={f.title} loading="lazy" className="aspect-[16/10] w-full object-cover" />}
               <div className="p-7">
                 <Icon className="size-11" strokeWidth={1.4} />
                 <h3 className="mt-10 text-[24px] font-semibold">{f.title}</h3>
@@ -473,7 +488,9 @@ export function Facilities({ withImages = false }: { withImages?: boolean }) {
 
 /* ---------------- Testimonials ---------------- */
 
-export function Testimonials() {
+export async function Testimonials() {
+  const testimonials = await getTestimonials();
+  if (!testimonials.length) return null;
   return (
     <section className="relative overflow-hidden bg-mint py-24">
       <div className="grid-bg absolute inset-0" />
@@ -488,18 +505,21 @@ export function Testimonials() {
             </div>
           }
         >
-          {testimonials.map((t) => (
-            <figure key={t.name} className="group relative aspect-[4/5] w-[78vw] shrink-0 snap-start overflow-hidden rounded-[4px] sm:w-[300px]">
-              <img src={t.image} alt={t.name} loading="lazy" className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105" />
-              <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/85 via-black/40 to-transparent p-5 text-white transition duration-500 md:translate-y-6 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100">
-                <blockquote className="text-[17px] leading-snug">&ldquo;{t.quote}&rdquo;</blockquote>
-                <figcaption className="mt-4">
-                  <p className="font-semibold">{t.name}</p>
-                  <p className="text-[14px] text-white/75">{t.role}</p>
-                </figcaption>
-              </div>
-            </figure>
-          ))}
+          {testimonials.map((t) => {
+            const image = photoUrl(t.photo, t.stockPhoto);
+            return (
+              <figure key={t.id} className="group bg-ink relative aspect-[4/5] w-[78vw] shrink-0 snap-start overflow-hidden rounded-[4px] sm:w-[300px]">
+                {image && <img src={image} alt={t.name} loading="lazy" className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105" />}
+                <div className={`absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/85 via-black/40 to-transparent p-5 text-white ${image ? "transition duration-500 md:translate-y-6 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100" : ""}`}>
+                  <blockquote className="text-[17px] leading-snug">&ldquo;{t.quote}&rdquo;</blockquote>
+                  <figcaption className="mt-4">
+                    <p className="font-semibold">{t.name}</p>
+                    <p className="text-[14px] text-white/75">{t.role}</p>
+                  </figcaption>
+                </div>
+              </figure>
+            );
+          })}
         </Carousel>
       </div>
     </section>
@@ -508,18 +528,19 @@ export function Testimonials() {
 
 /* ---------------- FAQ ---------------- */
 
-export function Faq() {
+export async function Faq() {
+  const [site, faqs] = await Promise.all([getSite(), getFaqs()]);
   return (
     <section className={`${container} py-24`}>
       <SectionHead title="Help & Answers Hub" note="Find the Answer" />
       <div className="mx-auto mt-14 max-w-[820px]">
         {faqs.map((f) => (
-          <details key={f.q} data-reveal className="group border-b border-line py-5">
+          <details key={f.id} data-reveal className="group border-b border-line py-5">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-[19px] font-medium [&::-webkit-details-marker]:hidden">
-              {f.q}
+              {f.question}
               <Plus className="size-5 shrink-0 transition duration-300 group-open:rotate-45" />
             </summary>
-            <p className="mt-3 pr-10 text-[17px] text-muted">{f.a}</p>
+            <p className="mt-3 pr-10 text-[17px] text-muted">{f.answer}</p>
           </details>
         ))}
         <div data-reveal className="relative mt-12 flex flex-wrap items-center justify-between gap-6 overflow-hidden rounded-[4px] bg-blue p-6">
@@ -532,8 +553,7 @@ export function Faq() {
             <rect width="100%" height="100%" fill="url(#stripes)" />
           </svg>
           <div className="relative">
-            <Avatars count={3} size="size-9" />
-            <p className="mt-2 text-[24px] font-semibold">Still Have Questions?</p>
+            <p className="text-[24px] font-semibold">Still Have Questions?</p>
           </div>
           <a
             href={`https://wa.me/${site.whatsapp}`}
@@ -551,31 +571,53 @@ export function Faq() {
 
 /* ---------------- Articles ---------------- */
 
-export function Articles() {
+export function ArticleCard({ article: a }: { article: Article }) {
+  const image = photoUrl(a.photo, a.stockPhoto);
+  const card = (
+    <>
+      <div className="aspect-[4/3] overflow-hidden rounded-[4px] bg-cream">
+        {image && <img src={image} alt="" loading="lazy" className="size-full object-cover transition duration-700 group-hover:scale-105" />}
+      </div>
+      <div className="mt-4 flex items-center gap-3 text-[15px] text-muted">
+        <Tag tone="yellow">{a.tag}</Tag>
+        {articleDate(a.publishedAt)}
+      </div>
+      <h3 className="mt-3 text-[24px] leading-tight font-semibold group-hover:underline">{a.title}</h3>
+    </>
+  );
+  return (
+    <article data-reveal className="group">
+      {a.body ? <Link href={`/articles/${a.slug}`}>{card}</Link> : card}
+    </article>
+  );
+}
+
+export async function Articles() {
+  const articles = await getArticles();
+  if (!articles.length) return null;
   return (
     <section className={`${container} py-24`}>
       <SectionHead title="Insights & Announcements" note="Latest from NBG" noteSide="left" />
       <div className="mt-16 grid gap-6 md:grid-cols-3">
-        {articles.map((a) => (
-          <article key={a.title} data-reveal className="group">
-            <div className="overflow-hidden rounded-[4px]">
-              <img src={a.image} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover transition duration-700 group-hover:scale-105" />
-            </div>
-            <div className="mt-4 flex items-center gap-3 text-[15px] text-muted">
-              <Tag tone="yellow">{a.tag}</Tag>
-              {a.date} · {a.read}
-            </div>
-            <h3 className="mt-3 text-[24px] leading-tight font-semibold group-hover:underline">{a.title}</h3>
-          </article>
+        {articles.slice(0, 3).map((a) => (
+          <ArticleCard key={a.id} article={a} />
         ))}
       </div>
+      {articles.length > 3 && (
+        <div className="mt-12 flex justify-center">
+          <Button href="/articles" variant="dark">
+            All Articles
+          </Button>
+        </div>
+      )}
     </section>
   );
 }
 
 /* ---------------- Enquiry CTA ---------------- */
 
-export function EnquiryCta() {
+export async function EnquiryCta() {
+  const site = await getSite();
   return (
     <section id="enquiry" className={`${container} pb-24`}>
       <div className="relative overflow-hidden rounded-[10px] bg-mint p-6 md:p-12">
@@ -584,8 +626,8 @@ export function EnquiryCta() {
         <Asterisk className="absolute bottom-10 left-[38%] size-12 text-green/40" />
         <div className="relative grid gap-10 lg:grid-cols-[1fr_1.3fr]">
           <div data-reveal>
-            <Note>Join 1,000+ others</Note>
-            <h2 className="mt-2 text-[40px] leading-[1.05] font-bold md:text-[56px]">Admissions Open for 2027–28</h2>
+            {site.families && <Note>Trusted by {site.families} families</Note>}
+            <h2 className="mt-2 text-[40px] leading-[1.05] font-bold md:text-[56px]">Admissions Open for {site.admissionYear}</h2>
             <p className="mt-5 text-[18px] text-[#484848]">Take the next step towards a disciplined, focused and successful future. Send an enquiry and our team will call you back.</p>
             <div className="mt-8 space-y-3 text-[17px]">
               <a href={`tel:${site.phone.replace(/\s/g, "")}`} className="flex items-center gap-3 font-medium hover:underline">
