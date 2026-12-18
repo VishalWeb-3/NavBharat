@@ -1,6 +1,6 @@
 import config from "@payload-config";
 import { after } from "next/server";
-import { getPayload, ValidationError } from "payload";
+import { getPayload } from "payload";
 import type { Enquiry } from "@/payload-types";
 import { notifyAdmissions } from "@/lib/notify";
 import { isHuman, readFields, text } from "@/lib/request";
@@ -47,7 +47,8 @@ export async function POST(request: Request) {
     );
     return Response.json({ ok: true }, { status: 201 });
   } catch (error) {
-    if (error instanceof ValidationError) {
+    // By name, as in /api/register: instanceof misses in the production build.
+    if (error instanceof Error && error.name === "ValidationError") {
       return Response.json({ error: "Check the required fields and enter a valid mobile number." }, { status: 400 });
     }
     console.error("Failed to save admissions enquiry", error instanceof Error ? error.name : "Unknown error");

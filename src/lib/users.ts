@@ -4,7 +4,7 @@ export const roles = [
   { label: "Administrator", value: "administrator" },
   { label: "Counsellor", value: "counsellor" },
   { label: "Content Manager", value: "content-manager" },
-  { label: "Teacher", value: "teacher" },
+  { label: "Mentor", value: "mentor" },
 ] as const;
 export type Role = (typeof roles)[number]["value"];
 
@@ -21,11 +21,12 @@ const isSelf: Access = ({ req }) => (req.user?.collection === "users" ? { id: { 
 export const users: CollectionConfig = {
   slug: "users",
   auth: true,
-  admin: { useAsTitle: "email", defaultColumns: ["email", "role"] },
+  admin: { useAsTitle: "email", defaultColumns: ["email", "name", "role"] },
   access: {
     create: isAdmin,
     delete: isAdmin,
-    read: (args) => isAdmin(args) || isSelf(args),
+    // Counsellors need the list to choose a mentor.
+    read: (args) => hasRole("administrator", "counsellor")(args) || isSelf(args),
     update: (args) => isAdmin(args) || isSelf(args),
   },
   hooks: {
@@ -41,7 +42,7 @@ export const users: CollectionConfig = {
     ],
   },
   fields: [
-    { name: "name", type: "text", maxLength: 120, admin: { description: "Students see this name in live classes." } },
+    { name: "name", type: "text", maxLength: 120, admin: { description: "Students see this name on their mentor session." } },
     {
       name: "role",
       type: "select",

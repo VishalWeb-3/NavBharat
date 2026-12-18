@@ -72,9 +72,6 @@ export interface Config {
     students: Student;
     'assessment-results': AssessmentResult;
     'counselling-requests': CounsellingRequest;
-    'live-classes': LiveClass;
-    batches: Batch;
-    attendance: Attendance;
     pages: Page;
     programmes: Programme;
     articles: Article;
@@ -90,22 +87,12 @@ export interface Config {
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
-  collectionsJoins: {
-    'live-classes': {
-      attendance: 'attendance';
-    };
-    batches: {
-      students: 'students';
-    };
-  };
+  collectionsJoins: {};
   collectionsSelect: {
     enquiries: EnquiriesSelect<false> | EnquiriesSelect<true>;
     students: StudentsSelect<false> | StudentsSelect<true>;
     'assessment-results': AssessmentResultsSelect<false> | AssessmentResultsSelect<true>;
     'counselling-requests': CounsellingRequestsSelect<false> | CounsellingRequestsSelect<true>;
-    'live-classes': LiveClassesSelect<false> | LiveClassesSelect<true>;
-    batches: BatchesSelect<false> | BatchesSelect<true>;
-    attendance: AttendanceSelect<false> | AttendanceSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     programmes: ProgrammesSelect<false> | ProgrammesSelect<true>;
     articles: ArticlesSelect<false> | ArticlesSelect<true>;
@@ -213,10 +200,6 @@ export interface Student {
    * Opens the full career report for this student.
    */
   premium?: boolean | null;
-  /**
-   * Lets this student join the batch's live classes. Only add students of the school.
-   */
-  batch?: (number | null) | Batch;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -237,26 +220,6 @@ export interface Student {
     | null;
   password?: string | null;
   collection: 'students';
-}
-/**
- * A group of students who attend classes together. To add a student, open them under Students and choose their batch.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "batches".
- */
-export interface Batch {
-  id: number;
-  /**
-   * e.g. JEE Class XI, 2026-27
-   */
-  name: string;
-  students?: {
-    docs?: (number | Student)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  updatedAt: string;
-  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -298,56 +261,34 @@ export interface AssessmentResult {
   createdAt: string;
 }
 /**
+ * Choose a mentor, agree a time with the student, add the Google Meet link and set the status to Scheduled. Afterwards set it to Completed, so the student can ask for another.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "counselling-requests".
  */
 export interface CounsellingRequest {
   id: number;
-  student: number | Student;
+  student?: (number | null) | Student;
+  about?: string | null;
+  message?: string | null;
+  /**
+   * Add mentors under Users, with the role Mentor. They see only their own sessions.
+   */
+  mentor?: (number | null) | User;
+  mentorName?: string | null;
   status: 'new' | 'scheduled' | 'completed' | 'cancelled';
   /**
-   * The student sees this on their dashboard once the status is Scheduled.
+   * The student sees the time, mentor and link on their dashboard once the status is Scheduled.
    */
   scheduledAt?: string | null;
   /**
-   * Counsellor remarks. Never shown to the student.
+   * The mentor makes it at meet.google.com → New meeting → Create a meeting for later. Use a new link for every session.
+   */
+  link?: string | null;
+  /**
+   * Private notes. Never shown to the student.
    */
   remarks?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "live-classes".
- */
-export interface LiveClass {
-  id: number;
-  /**
-   * e.g. Physics: Laws of Motion
-   */
-  title: string;
-  batch: number | Batch;
-  /**
-   * Teachers get a login under Users, with the role Teacher.
-   */
-  teacher: number | User;
-  /**
-   * Students can join from 10 minutes before.
-   */
-  startsAt: string;
-  /**
-   * Meetings hosted from a free Google account end after 60 minutes.
-   */
-  minutes: number;
-  /**
-   * The teacher makes it at meet.google.com → New meeting → Create a meeting for later. Use a new link for each batch.
-   */
-  link: string;
-  attendance?: {
-    docs?: (number | Attendance)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
   updatedAt: string;
   createdAt: string;
 }
@@ -358,10 +299,10 @@ export interface LiveClass {
 export interface User {
   id: number;
   /**
-   * Students see this name in live classes.
+   * Students see this name on their mentor session.
    */
   name?: string | null;
-  role?: ('administrator' | 'counsellor' | 'content-manager' | 'teacher') | null;
+  role?: ('administrator' | 'counsellor' | 'content-manager' | 'mentor') | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -381,18 +322,6 @@ export interface User {
     | null;
   password?: string | null;
   collection: 'users';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "attendance".
- */
-export interface Attendance {
-  id: number;
-  name: string;
-  liveClass: number | LiveClass;
-  student: number | Student;
-  updatedAt: string;
-  createdAt: string;
 }
 /**
  * Extra pages, such as Privacy Policy, fees or scholarships.
@@ -671,10 +600,6 @@ export interface PayloadLockedDocument {
         value: number | Student;
       } | null)
     | ({
-        relationTo: 'batches';
-        value: number | Batch;
-      } | null)
-    | ({
         relationTo: 'pages';
         value: number | Page;
       } | null)
@@ -794,7 +719,6 @@ export interface StudentsSelect<T extends boolean = true> {
   cls?: T;
   school?: T;
   premium?: T;
-  batch?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -834,45 +758,14 @@ export interface AssessmentResultsSelect<T extends boolean = true> {
  */
 export interface CounsellingRequestsSelect<T extends boolean = true> {
   student?: T;
+  about?: T;
+  message?: T;
+  mentor?: T;
+  mentorName?: T;
   status?: T;
   scheduledAt?: T;
-  remarks?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "live-classes_select".
- */
-export interface LiveClassesSelect<T extends boolean = true> {
-  title?: T;
-  batch?: T;
-  teacher?: T;
-  startsAt?: T;
-  minutes?: T;
   link?: T;
-  attendance?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "batches_select".
- */
-export interface BatchesSelect<T extends boolean = true> {
-  name?: T;
-  students?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "attendance_select".
- */
-export interface AttendanceSelect<T extends boolean = true> {
-  name?: T;
-  liveClass?: T;
-  student?: T;
+  remarks?: T;
   updatedAt?: T;
   createdAt?: T;
 }
