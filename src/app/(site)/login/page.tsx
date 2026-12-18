@@ -1,9 +1,11 @@
 import AuthForm from "@/components/AuthForm";
 import { Flower } from "@/components/ui";
+import { skipIfLoggedIn } from "@/lib/skip-if-logged-in";
 
 export const metadata = { title: "Welcome Back" };
 
-export default function Page() {
+export default async function Page() {
+  await skipIfLoggedIn();
   return (
     <section className="relative overflow-hidden pt-36 pb-24">
       <div className="grid-bg grid-fade absolute inset-0" />

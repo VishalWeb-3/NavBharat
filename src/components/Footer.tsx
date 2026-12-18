@@ -5,7 +5,7 @@ import { container } from "./ui";
 
 const [institution, career] = [
   { title: "Institution", links: [["About Us", "/about"], ["Admissions", "/admissions"], ["Campus & Facilities", "/campus"], ["Gallery", "/gallery"], ["Articles", "/articles"], ["Contact Us", "/contact"]] },
-  { title: "Career", links: [["Career Counselling", "/career"], ["Take Assessment", "/career/assessment"], ["Student Login", "/login"], ["Sample Report", "/career/report"]] },
+  { title: "Career", links: [["Career Counselling", "/career"], ["Take Assessment", "/career/assessment"], ["Student Login / Dashboard", "/login"], ["Sample Report", "/career/report"]] },
 ];
 
 export default async function Footer() {

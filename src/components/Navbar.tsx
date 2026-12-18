@@ -61,7 +61,7 @@ export default function Navbar({ nav }: { nav: NavItem[] }) {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link href="/login" aria-label="Student login" className="hidden size-11 shrink-0 place-items-center rounded-full bg-[#f4f4f4] transition hover:bg-line sm:grid">
+          <Link href="/login" aria-label="Student login or dashboard" title="Student login or dashboard" className="hidden size-11 shrink-0 place-items-center rounded-full bg-[#f4f4f4] transition hover:bg-line sm:grid">
             <UserRound className="size-5" />
           </Link>
           <Link href="/career" className="hidden rounded-[4px] bg-yellow px-4 py-3 text-[14px] font-medium whitespace-nowrap transition hover:-translate-y-0.5 md:block">
@@ -102,7 +102,7 @@ export default function Navbar({ nav }: { nav: NavItem[] }) {
               Explore Your Career
             </Link>
             <Link href="/login" className="rounded-[4px] border border-line py-3.5 text-center font-medium">
-              Student Login
+              Student Login / Dashboard
             </Link>
           </div>
         </div>

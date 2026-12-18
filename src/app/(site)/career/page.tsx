@@ -31,7 +31,7 @@ export default function Career() {
       >
         <Button href="/career/assessment">Start Your Career Assessment</Button>
         <Button href="/login" variant="dark">
-          Student Login
+          Student Login / Dashboard
         </Button>
       </PageHero>
 
