@@ -61,8 +61,9 @@ export const plans = [
     price: "₹1,499",
     period: "one time",
     text: "Get the complete picture — detailed report, full roadmap and expert counselling.",
-    cta: "Unlock Premium Report",
-    href: "/register",
+    // shortcut: no online payment yet; the school turns Premium on in /admin.
+    cta: "Ask About Premium",
+    href: "/contact",
     tone: "yellow" as Tone,
     benefits: ["Detailed downloadable PDF report", "In-depth career recommendations", "Complete educational roadmap", "Entrance exam & college guidance", "Personalised skill-development plan", "Optional 1-to-1 counselling session"],
   },

@@ -128,8 +128,8 @@ export default function Report() {
               <li key={p} className="rounded-full bg-white px-4 py-2 text-[15px]">{p}</li>
             ))}
           </ul>
-          <Link href="/career#plans" className="mt-7 inline-flex items-center gap-2 rounded-[4px] bg-yellow px-5 py-3 font-medium">
-            <CornerDownRight className="size-4" /> Unlock Premium
+          <Link href="/contact" className="mt-7 inline-flex items-center gap-2 rounded-[4px] bg-yellow px-5 py-3 font-medium">
+            <CornerDownRight className="size-4" /> Ask About Premium
           </Link>
         </section>
       )}

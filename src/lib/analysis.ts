@@ -2,7 +2,7 @@ import { clusterNames, questionsFor, ranked, recommend, stageFor, type Answers, 
 
 // The AI layer: it explains a student's scores in plain words. Scores, careers, exams and colleges never come from it.
 
-export type Analysis = { summary: string; strengths: string[]; improve: string[]; reasons: string[]; plan: string[] };
+export type Analysis = { summary: string; strengths: string[]; improve: string[]; reasons: string[]; plan: string[]; careers?: string[] };
 
 // Free for about 500 reports a day on Cloudflare's daily allowance.
 export const AI_MODEL = "@cf/google/gemma-4-26b-a4b-it";

@@ -119,29 +119,36 @@ export const ranked = (s: Record<Cluster, number>) => (Object.entries(s) as [Clu
 export type Career = {
   title: string;
   cluster: Cluster;
+  also: Cluster; // a second interest, which decides between careers of the same cluster
   why: string;
   skills: string[];
   exams: string[];
 };
 
 export const careers: Career[] = [
-  { title: "Aerospace Engineer", cluster: "engineering", why: "Strong interest in maths, physics and building things.", skills: ["Mathematics", "Physics", "CAD & simulation", "Problem-solving"], exams: ["JEE Main", "JEE Advanced", "IIST Admission"] },
-  { title: "Software Engineer", cluster: "engineering", why: "Enjoys logic, puzzles and creating with technology.", skills: ["Programming", "Logical reasoning", "Mathematics", "Teamwork"], exams: ["JEE Main", "BITSAT", "State CETs"] },
-  { title: "Defence Officer (NDA)", cluster: "defence", why: "Values discipline, leadership and physical challenge.", skills: ["Leadership", "Physical fitness", "Decision-making", "Communication"], exams: ["NDA", "CDS", "AFCAT"] },
-  { title: "Doctor (MBBS)", cluster: "medicine", why: "Interest in biology and a strong wish to help people.", skills: ["Biology", "Empathy", "Patience", "Memory"], exams: ["NEET-UG"] },
-  { title: "Chartered Accountant", cluster: "business", why: "Comfort with numbers and an interest in how businesses run.", skills: ["Accounting", "Analysis", "Attention to detail", "Ethics"], exams: ["CA Foundation", "CA Intermediate", "CA Final"] },
-  { title: "UX / Product Designer", cluster: "creative", why: "Creative mindset combined with interest in technology.", skills: ["Visual design", "Empathy", "Prototyping", "Communication"], exams: ["UCEED", "NID DAT", "NIFT"] },
-  { title: "Research Scientist", cluster: "research", why: "Curiosity, love of experiments and deep thinking.", skills: ["Scientific method", "Mathematics", "Writing", "Persistence"], exams: ["IISER Aptitude Test", "NEST", "CUET"] },
-  { title: "Lawyer / Civil Servant", cluster: "law", why: "Strong communication and interest in society and justice.", skills: ["Reasoning", "Public speaking", "Reading", "Ethics"], exams: ["CLAT", "AILET", "UPSC CSE (later)"] },
-  { title: "Teacher / Psychologist", cluster: "education", why: "Enjoys explaining, guiding and understanding people.", skills: ["Communication", "Empathy", "Patience", "Subject expertise"], exams: ["CUET", "CTET (later)"] },
+  { title: "Aerospace Engineer", cluster: "engineering", also: "defence", why: "Strong interest in maths, physics and building things.", skills: ["Mathematics", "Physics", "CAD & simulation", "Problem-solving"], exams: ["JEE Main", "JEE Advanced", "IIST Admission"] },
+  { title: "Software Engineer", cluster: "engineering", also: "creative", why: "Enjoys logic, puzzles and creating with technology.", skills: ["Programming", "Logical reasoning", "Mathematics", "Teamwork"], exams: ["JEE Main", "BITSAT", "State CETs"] },
+  { title: "Defence Officer (NDA)", cluster: "defence", also: "engineering", why: "Values discipline, leadership and physical challenge.", skills: ["Leadership", "Physical fitness", "Decision-making", "Communication"], exams: ["NDA", "CDS", "AFCAT"] },
+  { title: "Doctor (MBBS)", cluster: "medicine", also: "research", why: "Interest in biology and a strong wish to help people.", skills: ["Biology", "Empathy", "Patience", "Memory"], exams: ["NEET-UG"] },
+  { title: "Chartered Accountant", cluster: "business", also: "law", why: "Comfort with numbers and an interest in how businesses run.", skills: ["Accounting", "Analysis", "Attention to detail", "Ethics"], exams: ["CA Foundation", "CA Intermediate", "CA Final"] },
+  { title: "UX / Product Designer", cluster: "creative", also: "engineering", why: "Creative mindset combined with interest in technology.", skills: ["Visual design", "Empathy", "Prototyping", "Communication"], exams: ["UCEED", "NID DAT", "NIFT"] },
+  { title: "Research Scientist", cluster: "research", also: "engineering", why: "Curiosity, love of experiments and deep thinking.", skills: ["Scientific method", "Mathematics", "Writing", "Persistence"], exams: ["IISER Aptitude Test", "NEST", "CUET"] },
+  { title: "Lawyer / Civil Servant", cluster: "law", also: "business", why: "Strong communication and interest in society and justice.", skills: ["Reasoning", "Public speaking", "Reading", "Ethics"], exams: ["CLAT", "AILET", "UPSC CSE (later)"] },
+  { title: "Teacher / Psychologist", cluster: "education", also: "medicine", why: "Enjoys explaining, guiding and understanding people.", skills: ["Communication", "Empathy", "Patience", "Subject expertise"], exams: ["CUET", "CTET (later)"] },
+  { title: "Data Scientist", cluster: "engineering", also: "research", why: "Likes maths, patterns and finding answers in information.", skills: ["Statistics", "Programming", "Mathematics", "Clear explanation"], exams: ["JEE Main", "CUET", "IISER Aptitude Test"] },
+  { title: "Civil Engineer", cluster: "engineering", also: "business", why: "Enjoys planning, building and seeing real results.", skills: ["Mathematics", "Planning", "Drawing & CAD", "Teamwork"], exams: ["JEE Main", "JEE Advanced", "State CETs"] },
+  { title: "CAPF Officer (Assistant Commandant)", cluster: "defence", also: "law", why: "Values service, fairness and staying calm under pressure.", skills: ["Leadership", "Physical fitness", "General awareness", "Decision-making"], exams: ["UPSC CAPF (after graduation)"] },
+  { title: "Physiotherapist", cluster: "medicine", also: "defence", why: "Interested in the body, movement and sport, and in helping people recover.", skills: ["Biology", "Patience", "Communication", "Physical stamina"], exams: ["State or university entrance exams", "CUET (some universities)"] },
+  { title: "Nurse", cluster: "medicine", also: "education", why: "Caring, calm and good at supporting people every day.", skills: ["Empathy", "Attention to detail", "Teamwork", "Biology"], exams: ["NEET-UG (some colleges)", "State nursing entrance exams"] },
+  { title: "Business Manager / Entrepreneur", cluster: "business", also: "engineering", why: "Likes leading people, starting things and solving practical problems.", skills: ["Leadership", "Communication", "Planning", "Money skills"], exams: ["CUET", "IPMAT", "CAT (after graduation)"] },
+  { title: "Investment Analyst", cluster: "business", also: "research", why: "Curious about money and markets, and careful with numbers.", skills: ["Mathematics", "Analysis", "Reading reports", "Ethics"], exams: ["CUET", "CAT (after graduation)", "CFA (after graduation)"] },
+  { title: "Film-maker / Content Creator", cluster: "creative", also: "education", why: "Loves telling stories and explaining ideas through video.", skills: ["Storytelling", "Camera & editing", "Planning", "Teamwork"], exams: ["CUET", "Film institute entrance exams"] },
+  { title: "Graphic Designer / Animator", cluster: "creative", also: "business", why: "Enjoys drawing and using pictures to catch people's attention.", skills: ["Drawing", "Design software", "Colour & layout", "Meeting deadlines"], exams: ["NID DAT", "UCEED", "NIFT"] },
+  { title: "Biotechnologist", cluster: "research", also: "medicine", why: "Fascinated by living things and how science can improve health.", skills: ["Biology", "Laboratory skills", "Patience", "Scientific writing"], exams: ["CUET", "IISER Aptitude Test", "JEE Main (B.Tech)"] },
+  { title: "Journalist", cluster: "law", also: "creative", why: "Asks good questions, writes well and cares about what happens in society.", skills: ["Writing", "Interviewing", "Checking facts", "Speaking"], exams: ["CUET", "IIMC entrance (postgraduate)"] },
+  { title: "Social Worker", cluster: "education", also: "law", why: "Wants fairness and enjoys working closely with people who need support.", skills: ["Listening", "Empathy", "Organising", "Problem-solving"], exams: ["CUET", "TISS / CUET-PG (postgraduate)"] },
 ];
 
-export const careersFor = (c: Cluster) => careers.filter((x) => x.cluster === c);
-
-/** Top 3 career suggestions: best career from each of the top clusters, then fill. */
-export function recommend(s: Record<Cluster, number>, n = 3): Career[] {
-  const order = ranked(s).map(([c]) => c);
-  const firsts = order.map((c) => careersFor(c)[0]).filter(Boolean);
-  const rest = order.flatMap((c) => careersFor(c).slice(1));
-  return [...firsts, ...rest].slice(0, n);
-}
+/** The best career from each of the student's top clusters. */
+export const recommend = (s: Record<Cluster, number>, n = 3): Career[] =>
+  ranked(s).slice(0, n).map(([c]) => careers.filter((x) => x.cluster === c).sort((a, b) => s[b.also] - s[a.also])[0]);

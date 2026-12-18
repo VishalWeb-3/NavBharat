@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { aiInput, readAnalysis } from "./analysis.ts";
-import { careers, questionsFor, score, stageFor } from "./assessment.ts";
+import { careers, questionsFor, recommend, score, stageFor } from "./assessment.ts";
 import { careerDetails } from "./career-details.ts";
 import { buildReport } from "./report.ts";
 
@@ -14,12 +14,31 @@ test("every career has its paid details", () => {
   for (const c of careers) assert.ok(careerDetails[c.title], c.title);
 });
 
+test("every career can be suggested, and the three always differ", () => {
+  const seen = new Set<string>();
+  let seed = 7;
+  const random = (n: number) => (seed = (seed * 48271) % 2147483647) % n;
+  for (let i = 0; i < 20_000; i++) {
+    const cls = i % 2 ? 9 : 11;
+    const qs = questionsFor(stageFor(cls));
+    const top = recommend(score(qs, Object.fromEntries(qs.map((q) => [q.id, q.kind === "rating" ? 1 + random(5) : random(q.options.length)]))));
+    assert.equal(new Set(top.map((c) => c.title)).size, 3);
+    top.forEach((c) => seen.add(c.title));
+  }
+  assert.deepEqual(careers.filter((c) => !seen.has(c.title)).map((c) => c.title), []);
+});
+
+test("an AI reason never shows beside another career", () => {
+  const moved = buildReport(result, { ...good, careers: ["Old Career", "Older Career", "Oldest Career"] }, true);
+  assert.ok(moved.careers.every((c) => c.reason === undefined));
+});
+
 test("a free report contains nothing that is paid for", () => {
   const free = buildReport(result, good, false);
   const sent = JSON.stringify(free);
   assert.ok(!sent.includes("SECRET") && free.careers.every((c) => !("details" in c)));
   assert.equal(free.analysis?.summary, good.summary);
-  const paid = buildReport(result, good, true);
+  const paid = buildReport(result, { ...good, careers: recommend(result.scores).map((c) => c.title) }, true);
   assert.equal(paid.plan?.length, 5);
   assert.ok(paid.careers.every((c) => c.details && c.reason));
 });

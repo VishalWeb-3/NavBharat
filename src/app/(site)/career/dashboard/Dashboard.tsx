@@ -3,15 +3,18 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ClipboardList, FileText, CalendarCheck, Crown, CornerDownRight } from "lucide-react";
+import { ClipboardList, FileText, CalendarCheck, Crown, Video, CornerDownRight } from "lucide-react";
 import { clusterNames, ranked } from "@/lib/assessment";
-import { getResults, getSessionRequest, getStudent, logout, requestSession, type Result, type SessionRequest, type Student } from "@/lib/store";
+import { classWindow } from "@/lib/class-time";
+import { getLiveClasses, getResults, getSessionRequest, getStudent, logout, requestSession, type LiveClass, type Result, type SessionRequest, type Student } from "@/lib/store";
 
 export default function Dashboard() {
   const router = useRouter();
   const [student, setStudent] = useState<Student | null>(null);
   const [results, setResults] = useState<Result[]>([]);
   const [session, setSession] = useState<SessionRequest | null>(null);
+  const [classes, setClasses] = useState<LiveClass[]>([]);
+  const [now, setNow] = useState(0);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [greet, setGreet] = useState("Welcome");
@@ -20,9 +23,13 @@ export default function Dashboard() {
     getStudent().then((s) => (s ? setStudent(s) : router.replace("/login?next=/career/dashboard")));
     getResults().then(setResults);
     getSessionRequest().then(setSession);
+    const refresh = () => getLiveClasses().then((c) => (setClasses(c), setNow(Date.now())));
+    refresh();
+    const timer = setInterval(refresh, 60_000); // so Join appears without reloading the page
     const h = new Date().getHours(); // client-only: avoids server/client time mismatch
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the clock is only read on the client
     setGreet(h < 12 ? "Good Morning" : h < 17 ? "Good Afternoon" : "Good Evening");
+    return () => clearInterval(timer);
   }, [router]);
 
   const askForSession = async () => {
@@ -59,6 +66,37 @@ export default function Dashboard() {
           <CornerDownRight className="size-4" /> {results.length ? "Retake Assessment" : "Start Assessment"}
         </Link>
       </div>
+
+      {student.batch && (
+        <section className="mt-10 rounded-[10px] border border-line p-6">
+          <h2 className="flex items-center gap-3 text-[24px] font-semibold">
+            <Video className="size-7" strokeWidth={1.5} /> Live Classes
+          </h2>
+          {classes.length ? (
+            <ul className="mt-4 divide-y divide-line">
+              {classes.map((c) => (
+                <li key={c.id} className="flex flex-wrap items-center justify-between gap-4 py-4">
+                  <div>
+                    <p className="font-medium">{c.title}</p>
+                    <p className="text-[14px] text-muted">
+                      {new Date(c.startsAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })} · {c.minutes} minutes
+                    </p>
+                  </div>
+                  {now >= classWindow(c.startsAt, c.minutes).opens ? (
+                    <Link href={`/classroom/${c.id}`} className="rounded-[4px] bg-yellow px-5 py-2.5 font-medium">
+                      Join Class
+                    </Link>
+                  ) : (
+                    <span className="text-[14px] text-muted">Opens 10 minutes before</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-4 text-muted">No classes scheduled right now.</p>
+          )}
+        </section>
+      )}
 
       <div className="mt-10 grid gap-5 md:grid-cols-3">
         <div className="rounded-[4px] bg-green p-6">

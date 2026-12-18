@@ -3,7 +3,7 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { getPayload, type Payload } from "payload";
 import type { AssessmentResult } from "@/payload-types";
 import { AI_MODEL, aiInput, readAnalysis, type Analysis } from "@/lib/analysis";
-import type { Answers, Cluster } from "@/lib/assessment";
+import { recommend, type Answers, type Cluster } from "@/lib/assessment";
 import { buildReport } from "@/lib/report";
 import { readFields } from "@/lib/request";
 
@@ -52,11 +52,12 @@ async function analyse(payload: Payload, result: AssessmentResult, scores: Recor
     const { env } = await getCloudflareContext({ async: true });
     const timeout = new Promise<never>((_, reject) => setTimeout(() => reject(new Error("AI took too long")), 40_000));
     const reply = await Promise.race([env.AI.run(AI_MODEL as never, aiInput(result.cls, result.answers as Answers, scores) as never), timeout]);
-    const analysis = readAnalysis(reply);
-    if (!analysis) {
+    const text = readAnalysis(reply);
+    if (!text) {
       console.error("AI career analysis was unusable");
       return null;
     }
+    const analysis = { ...text, careers: recommend(scores).map((c) => c.title) };
     await payload.update({ collection: "assessment-results", id: result.id, data: { analysis }, overrideAccess: true });
     return analysis;
   } catch (error) {

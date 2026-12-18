@@ -30,7 +30,16 @@ export const students: CollectionConfig = {
       defaultValue: false,
       // Students can edit their own record, but not give themselves Premium.
       access: { update: hasRole("administrator") as FieldAccess },
-      admin: { position: "sidebar", description: "Opens the full report. Tick it once the student has paid." },
+      admin: { position: "sidebar", description: "Opens the full career report for this student." },
+    },
+    {
+      name: "batch",
+      type: "relationship",
+      relationTo: "batches",
+      index: true,
+      // Students can edit their own record, but not let themselves into a class.
+      access: { update: isStaff as FieldAccess },
+      admin: { position: "sidebar", description: "Lets this student join the batch's live classes. Only add students of the school." },
     },
   ],
 };
