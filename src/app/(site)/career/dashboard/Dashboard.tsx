@@ -1,22 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ClipboardList, FileText, CalendarCheck, Crown, Video, CornerDownRight } from "lucide-react";
+import { ClipboardList, FileText, Crown, Video, CornerDownRight } from "lucide-react";
 import { clusterNames, ranked } from "@/lib/assessment";
-import { classWindow } from "@/lib/class-time";
-import { getLiveClasses, getResults, getSessionRequest, getStudent, joinClass, logout, requestSession, type LiveClass, type Result, type SessionRequest, type Student } from "@/lib/store";
+import { getResults, getSessionRequest, getStudent, logout, requestSession, type Result, type SessionRequest, type Student } from "@/lib/store";
+import { inputCls } from "@/components/ui";
 
 export default function Dashboard() {
   const router = useRouter();
   const [student, setStudent] = useState<Student | null>(null);
   const [results, setResults] = useState<Result[]>([]);
   const [session, setSession] = useState<SessionRequest | null>(null);
-  const [classes, setClasses] = useState<LiveClass[]>([]);
-  const [now, setNow] = useState(0);
-  const [joining, setJoining] = useState(0); // id of the class being opened
-  const [classError, setClassError] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [greet, setGreet] = useState("Welcome");
@@ -25,37 +21,23 @@ export default function Dashboard() {
     getStudent().then((s) => (s ? setStudent(s) : router.replace("/login?next=/career/dashboard")));
     getResults().then(setResults);
     getSessionRequest().then(setSession);
-    const refresh = () => getLiveClasses().then((c) => (setClasses(c), setNow(Date.now())));
-    refresh();
-    const timer = setInterval(refresh, 60_000); // so Join appears without reloading the page
     const h = new Date().getHours(); // client-only: avoids server/client time mismatch
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the clock is only read on the client
     setGreet(h < 12 ? "Good Morning" : h < 17 ? "Good Afternoon" : "Good Evening");
-    return () => clearInterval(timer);
   }, [router]);
 
-  const askForSession = async () => {
+  const askForSession = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const message = String(new FormData(event.currentTarget).get("message") ?? "");
     setSending(true);
     setError("");
     try {
-      await requestSession();
+      await requestSession(message);
       setSession({ status: "new" });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Your request could not be sent. Please try again.");
     } finally {
       setSending(false);
-    }
-  };
-
-  const join = async (id: number) => {
-    setJoining(id);
-    setClassError("");
-    try {
-      window.location.assign(await joinClass(id));
-    } catch (err) {
-      setClassError(err instanceof Error ? err.message : "The class could not be opened. Please try again.");
-    } finally {
-      setJoining(0);
     }
   };
 
@@ -81,38 +63,38 @@ export default function Dashboard() {
         </Link>
       </div>
 
-      {student.batch && (
-        <section className="mt-10 rounded-[10px] border border-line p-6">
-          <h2 className="flex items-center gap-3 text-[24px] font-semibold">
-            <Video className="size-7" strokeWidth={1.5} /> Live Classes
-          </h2>
-          {classes.length ? (
-            <ul className="mt-4 divide-y divide-line">
-              {classes.map((c) => (
-                <li key={c.id} className="flex flex-wrap items-center justify-between gap-4 py-4">
-                  <div>
-                    <p className="font-medium">{c.title}</p>
-                    <p className="text-[14px] text-muted">
-                      {new Date(c.startsAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })} · {c.minutes} minutes
-                    </p>
-                  </div>
-                  {now >= classWindow(c.startsAt, c.minutes).opens ? (
-                    <button onClick={() => join(c.id)} disabled={joining > 0} className="rounded-[4px] bg-yellow px-5 py-2.5 font-medium disabled:opacity-60">
-                      {joining === c.id ? "Opening…" : "Join Class"}
-                    </button>
-                  ) : (
-                    <span className="text-[14px] text-muted">Opens 10 minutes before</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-4 text-muted">No classes scheduled right now.</p>
-          )}
-          {classError && <p role="alert" className="mt-4 rounded-[4px] bg-pink px-4 py-3 text-[15px]">{classError}</p>}
-          <p className="mt-4 text-[14px] text-muted">Classes open in Google Meet. Join with your full name, so the teacher knows who to let in.</p>
-        </section>
-      )}
+      <section className="mt-10 rounded-[10px] bg-cream p-6 md:p-8">
+        <h2 className="flex items-center gap-3 text-[24px] font-semibold">
+          <Video className="size-7" strokeWidth={1.5} /> 1-to-1 Mentor Session
+        </h2>
+        {session?.status === "scheduled" && session.scheduledAt ? (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-5">
+            <div>
+              <p className="text-[18px] font-medium">{new Date(session.scheduledAt).toLocaleString("en-IN", { dateStyle: "full", timeStyle: "short" })}</p>
+              <p className="mt-1 text-[#484848]">With {session.mentorName ?? "your mentor"}, on Google Meet. Use your full name when you join.</p>
+            </div>
+            {session.link && (
+              <a href={session.link} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-[4px] bg-ink px-5 py-3 font-medium text-white">
+                <Video className="size-4" /> Join on Google Meet
+              </a>
+            )}
+          </div>
+        ) : session?.status === "new" ? (
+          <p role="status" className="mt-4">
+            <span className="font-medium">Request sent ✓</span> We&apos;ll choose a mentor and contact you on {student.username} to agree a time. The meeting link will appear here.
+          </p>
+        ) : (
+          <form onSubmit={askForSession} className="mt-3">
+            <p className="text-[#484848]">Meet a mentor on a private video call to talk about your report, studies or career.</p>
+            <label htmlFor="message" className="mt-5 block text-[15px] font-medium">What would you like to talk about, and when are you free? (optional)</label>
+            <textarea id="message" name="message" rows={3} maxLength={500} placeholder="e.g. Choosing between PCM and PCB. Free on weekdays after 5 pm." className={`${inputCls} mt-1.5`} />
+            <button disabled={sending} className="mt-4 inline-flex items-center gap-2 rounded-[4px] bg-ink px-5 py-3 font-medium text-white disabled:opacity-60">
+              <CornerDownRight className="size-4" /> {sending ? "Sending…" : "Request a Mentor Session"}
+            </button>
+          </form>
+        )}
+        {error && <p role="alert" className="mt-4 rounded-[4px] bg-pink px-4 py-3 text-[15px]">{error}</p>}
+      </section>
 
       <div className="mt-10 grid gap-5 md:grid-cols-3">
         <div className="rounded-[4px] bg-green p-6">
@@ -138,8 +120,7 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <div className="mt-8 grid gap-5 lg:grid-cols-[1.5fr_1fr]">
-        <section className="rounded-[10px] border border-line p-6">
+      <section className="mt-8 rounded-[10px] border border-line p-6">
           <h2 className="text-[24px] font-semibold">Assessment History & Reports</h2>
           {results.length ? (
             <ul className="mt-4 divide-y divide-line">
@@ -158,35 +139,7 @@ export default function Dashboard() {
           ) : (
             <p className="mt-4 text-muted">No assessments yet. Take your first one — it takes about 10 minutes.</p>
           )}
-        </section>
-        <section className="rounded-[10px] bg-cream p-6">
-          <CalendarCheck className="size-8" strokeWidth={1.5} />
-          <h2 className="mt-4 text-[24px] font-semibold">1-to-1 Counselling</h2>
-          <p className="mt-2 text-[#484848]">Talk to a career counsellor about your report and next steps.</p>
-          {session?.status === "scheduled" && session.scheduledAt ? (
-            <p className="mt-6 font-medium">
-              Your session is on {new Date(session.scheduledAt).toLocaleString("en-IN", { dateStyle: "long", timeStyle: "short" })}.
-            </p>
-          ) : session?.status === "new" ? (
-            <p role="status" className="mt-6 font-medium">
-              Request sent ✓ We&apos;ll contact you on {student.username}.
-            </p>
-          ) : (
-            <button
-              onClick={askForSession}
-              disabled={sending}
-              className="mt-6 inline-flex items-center gap-2 rounded-[4px] bg-ink px-5 py-3 font-medium text-white disabled:opacity-60"
-            >
-              <CornerDownRight className="size-4" /> {sending ? "Sending…" : "Request a Session"}
-            </button>
-          )}
-          {error && (
-            <p role="alert" className="mt-4 rounded-[4px] bg-pink px-4 py-3 text-[15px]">
-              {error}
-            </p>
-          )}
-        </section>
-      </div>
+      </section>
     </div>
   );
 }

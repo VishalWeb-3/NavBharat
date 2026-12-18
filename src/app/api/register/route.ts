@@ -1,5 +1,5 @@
 import config from "@payload-config";
-import { getPayload, ValidationError } from "payload";
+import { getPayload, type ValidationError } from "payload";
 import { isHuman, readFields, text } from "@/lib/request";
 import { studentClasses } from "@/lib/students";
 
@@ -34,8 +34,9 @@ export async function POST(request: Request) {
     });
     return Response.json({ ok: true }, { status: 201 });
   } catch (error) {
-    if (error instanceof ValidationError) {
-      const taken = error.data.errors.some((e) => e.path === "email" || e.path === "username");
+    // By name: the production build holds two copies of Payload's error classes, so instanceof misses.
+    if (error instanceof Error && error.name === "ValidationError") {
+      const taken = (error as ValidationError).data.errors.some((e) => e.path === "email" || e.path === "username");
       return Response.json(
         { error: taken ? "An account with this mobile number or email already exists. Log in instead." : "Check the required fields." },
         { status: 400 },

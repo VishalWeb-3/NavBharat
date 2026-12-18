@@ -3,9 +3,14 @@ import { after } from "next/server";
 import { getPayload } from "payload";
 import { openStatuses } from "@/lib/counselling";
 import { notifyAdmissions } from "@/lib/notify";
+import { readFields, text } from "@/lib/request";
 
-// A logged-in student asks for a 1-to-1 session. Nothing is read from the body: the student comes from the login cookie.
+// A logged-in student asks for a 1-to-1 mentor session. Who they are comes from the login cookie, only the message from the form.
 export async function POST(request: Request) {
+  const input = await readFields(request);
+  if (input instanceof Response) return input;
+  const message = text(input, "message");
+  if (message.length > 500) return Response.json({ error: "Keep your message under 500 characters." }, { status: 400 });
   try {
     const payload = await getPayload({ config });
     const { user } = await payload.auth({ headers: request.headers });
@@ -20,14 +25,14 @@ export async function POST(request: Request) {
 
     const saved = await payload.create({
       collection: "counselling-requests",
-      data: { student: user.id, status: "new" },
+      data: { student: user.id, status: "new", about: `${user.name}, Class ${user.cls}, ${user.school}`, message: message || undefined },
       overrideAccess: true,
     });
     // Runs after the response is sent; the request is already saved, so a failed email loses nothing.
     after(() =>
       notifyAdmissions(
-        `New counselling request: ${user.name} (Class ${user.cls})`,
-        [["Student", user.name], ["Class", user.cls], ["School", user.school], ["Mobile", user.username], ["Email", user.email]],
+        `New mentor session request: ${user.name} (Class ${user.cls})`,
+        [["Student", user.name], ["Class", user.cls], ["School", user.school], ["Mobile", user.username], ["Email", user.email], ["Wants to discuss", message]],
         new URL(`/admin/collections/counselling-requests/${saved.id}`, request.url).href,
       ),
     );
