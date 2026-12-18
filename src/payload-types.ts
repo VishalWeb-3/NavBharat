@@ -336,10 +336,13 @@ export interface LiveClass {
    */
   startsAt: string;
   /**
-   * Everyone is disconnected 5 minutes after the end.
+   * Meetings hosted from a free Google account end after 60 minutes.
    */
   minutes: number;
-  room?: string | null;
+  /**
+   * The teacher makes it at meet.google.com → New meeting → Create a meeting for later. Use a new link for each batch.
+   */
+  link: string;
   attendance?: {
     docs?: (number | Attendance)[];
     hasNextPage?: boolean;
@@ -847,7 +850,7 @@ export interface LiveClassesSelect<T extends boolean = true> {
   teacher?: T;
   startsAt?: T;
   minutes?: T;
-  room?: T;
+  link?: T;
   attendance?: T;
   updatedAt?: T;
   createdAt?: T;

@@ -21,7 +21,7 @@ CREATE TABLE "live_classes" (
   	"teacher_id" integer NOT NULL,
   	"starts_at" text NOT NULL,
   	"minutes" numeric DEFAULT 45 NOT NULL,
-  	"room" text,
+  	"link" text NOT NULL,
   	"updated_at" text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL,
   	"created_at" text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL,
   	-- restrict: a batch or teacher with classes can't be deleted, which would erase attendance records.

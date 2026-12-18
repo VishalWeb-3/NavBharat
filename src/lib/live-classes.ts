@@ -1,6 +1,4 @@
-import { APIError, type Access, type CollectionBeforeChangeHook, type CollectionConfig, type Where } from "payload";
-import { classCost, classWindow, FREE_MINUTES } from "./class-time.ts";
-import { createRoom } from "./realtime.ts";
+import { APIError, type Access, type CollectionConfig, type FieldAccess, type Where } from "payload";
 import { hasRole } from "./users.ts";
 
 const isAdmin = hasRole("administrator");
@@ -44,50 +42,8 @@ export const batches: CollectionConfig = {
   ],
 };
 
-/** Stops a class that could push the month past RealtimeKit's free minutes, so the school is never billed by surprise. */
-const checkMonth: CollectionBeforeChangeHook = async ({ data, originalDoc, operation, req }) => {
-  const cls = { ...originalDoc, ...data };
-  const same = (key: string) => String(idOf(cls[key])) === String(idOf(originalDoc?.[key]));
-  if (operation === "update" && same("batch") && same("minutes") && Date.parse(cls.startsAt) === Date.parse(originalDoc.startsAt)) return data;
-
-  const day = new Date(cls.startsAt);
-  const from = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), 1)).toISOString();
-  const to = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth() + 1, 1)).toISOString();
-  const inMonth = (key: string): Where => ({ and: [{ [key]: { greater_than_equal: from } }, { [key]: { less_than: to } }] });
-  // shortcut: students added to a batch later, or two classes saved at the same instant, aren't re-checked; check Cloudflare's Realtime usage page monthly.
-  const all = { pagination: false, depth: 0, req } as const;
-  const classes = await req.payload.find({ ...all, collection: "live-classes", where: inMonth("startsAt") });
-  const joined = await req.payload.find({ ...all, collection: "attendance", where: inMonth("liveClass.startsAt"), select: { liveClass: true } });
-  const enrolled = await req.payload.find({ ...all, collection: "students", where: { batch: { exists: true } }, select: { batch: true } });
-  const inBatch = (batch: unknown) => enrolled.docs.filter((s) => idOf(s.batch) === idOf(batch)).length;
-
-  const used = classes.docs
-    .filter((c) => c.id !== originalDoc?.id)
-    .reduce((sum, c) => {
-      // Finished classes count who really came; the rest assume everyone will.
-      const over = classWindow(c.startsAt, c.minutes).closes < Date.now();
-      return sum + classCost(c.minutes, over ? joined.docs.filter((a) => idOf(a.liveClass) === c.id).length : inBatch(c.batch));
-    }, 0);
-  const needs = classCost(cls.minutes, inBatch(cls.batch));
-  if (used + needs > FREE_MINUTES)
-    throw new APIError(
-      `This class could go over the free video minutes for the month: it needs up to ${needs.toLocaleString("en-IN")}, and ${Math.max(0, FREE_MINUTES - used).toLocaleString("en-IN")} of ${FREE_MINUTES.toLocaleString("en-IN")} are left. Make it shorter, or move it to next month.`,
-      400,
-      null,
-      true,
-    );
-  return data;
-};
-
-const addRoom: CollectionBeforeChangeHook = async ({ data, operation, req }) => {
-  if (operation !== "create") return data;
-  try {
-    return { ...data, room: await createRoom() };
-  } catch (error) {
-    req.payload.logger.error({ err: error, msg: "Video room could not be created" });
-    throw new APIError("The video room could not be created. Please try again in a minute.", 502, null, true);
-  }
-};
+/** A Google Meet address, with or without extras after the code. */
+export const isMeetLink = (value: unknown) => /^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}(\?\S*)?$/.test(String(value ?? ""));
 
 export const liveClasses: CollectionConfig = {
   slug: "live-classes",
@@ -95,7 +51,6 @@ export const liveClasses: CollectionConfig = {
   lockDocuments: false,
   access: { create: isAdmin, read: readClasses, update: isAdmin, delete: isAdmin },
   admin: { group, useAsTitle: "title", defaultColumns: ["title", "startsAt", "minutes", "batch", "teacher"] },
-  hooks: { beforeChange: [checkMonth, addRoom] },
   fields: [
     { name: "openClassroom", type: "ui", admin: { components: { Field: "/components/OpenClassroom" } } },
     { name: "title", type: "text", required: true, maxLength: 120, admin: { description: "e.g. Physics: Laws of Motion" } },
@@ -110,8 +65,17 @@ export const liveClasses: CollectionConfig = {
       admin: { description: "Teachers get a login under Users, with the role Teacher." },
     },
     { name: "startsAt", label: "Starts at", type: "date", required: true, index: true, admin: { date: { pickerAppearance: "dayAndTime" }, description: "Students can join from 10 minutes before." } },
-    { name: "minutes", label: "Length in minutes", type: "number", required: true, defaultValue: 45, min: 15, max: 180, admin: { description: "Everyone is disconnected 5 minutes after the end." } },
-    { name: "room", type: "text", hidden: true, access: { create: () => false, read: () => false, update: () => false } },
+    { name: "minutes", label: "Length in minutes", type: "number", required: true, defaultValue: 45, min: 15, max: 180, admin: { description: "Meetings hosted from a free Google account end after 60 minutes." } },
+    {
+      name: "link",
+      label: "Google Meet link",
+      type: "text",
+      required: true,
+      validate: (value: unknown) => isMeetLink(value) || "Paste a Google Meet link, e.g. https://meet.google.com/abc-defg-hij",
+      // Students get it only from /api/join-class, at class time and with their attendance saved.
+      access: { read: (({ req }) => req.user?.collection === "users") as FieldAccess },
+      admin: { description: "The teacher makes it at meet.google.com → New meeting → Create a meeting for later. Use a new link for each batch." },
+    },
     { name: "attendance", type: "join", collection: "attendance", on: "liveClass", admin: { allowCreate: false, defaultColumns: ["name", "createdAt"] } },
   ],
 };

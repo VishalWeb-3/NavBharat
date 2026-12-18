@@ -5,7 +5,6 @@ import type { CareerReport } from "./report";
 
 export type Student = { id: number; name: string; cls: number; school: string; email: string; username: string; premium?: boolean | null; batch?: number | null };
 export type LiveClass = { id: number; title: string; startsAt: string; minutes: number };
-export type ClassPass = { token: string; closes: number };
 export type Result = { id: number; createdAt: string; cls: number; scores: Record<Cluster, number> };
 
 export type SessionRequest = { status: "new" | "scheduled" | "completed" | "cancelled"; scheduledAt?: string | null };
@@ -64,11 +63,11 @@ export async function getLiveClasses(): Promise<LiveClass[]> {
   return docs.filter((c) => classWindow(c.startsAt, c.minutes).ends > Date.now());
 }
 
-/** Asks for a pass into a live class. Throws with a message to show on failure. */
-export async function joinClass(id: number): Promise<ClassPass> {
+/** Marks attendance and returns the class's Google Meet link. Throws with a message to show on failure. */
+export async function joinClass(id: number): Promise<string> {
   const res = await fetch("/api/join-class", { method: "POST", headers: json, body: JSON.stringify({ id }) });
   if (!res.ok) throw new Error(await errorOf(res));
-  return (await res.json()) as ClassPass;
+  return ((await res.json()) as { link: string }).link;
 }
 
 /** Logs in with mobile number and password, and returns the student. Throws with a message to show on failure. */

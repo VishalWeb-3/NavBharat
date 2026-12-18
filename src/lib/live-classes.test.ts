@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { classCost, classWindow } from "./class-time.ts";
-import { classRole, liveClasses } from "./live-classes.ts";
+import { classWindow } from "./class-time.ts";
+import { classRole, isMeetLink, liveClasses } from "./live-classes.ts";
 import { students } from "./students.ts";
 
 const cls = { teacher: 5, batch: 2 };
@@ -28,8 +28,15 @@ test("people see only their own classes, and students can't choose their batch",
   assert.equal(batch.access.update(as(student(null))), false);
 });
 
-test("class times and cost", () => {
+test("class times", () => {
   const w = classWindow("2027-01-10T10:00:00.000Z", 45);
-  assert.deepEqual([w.opens, w.ends, w.closes].map((t) => new Date(t).toISOString().slice(11, 16)), ["09:50", "10:45", "10:50"]);
-  assert.equal(classCost(45, 30), 1860);
+  assert.deepEqual([w.opens, w.ends].map((t) => new Date(t).toISOString().slice(11, 16)), ["09:50", "10:45"]);
+});
+
+test("only Google Meet links are accepted, and students can't read them", () => {
+  for (const good of ["https://meet.google.com/abc-defg-hij", "https://meet.google.com/abc-defg-hij?authuser=0"]) assert.ok(isMeetLink(good), good);
+  for (const bad of [null, "", "javascript:alert(1)", "http://meet.google.com/abc-defg-hij", "https://meet.google.com.evil.test/abc-defg-hij", "https://evil.test/https://meet.google.com/abc-defg-hij", "https://meet.google.com/new"]) assert.ok(!isMeetLink(bad), String(bad));
+  const link = liveClasses.fields.find((f) => "name" in f && f.name === "link") as { access: { read: (a: unknown) => boolean } };
+  assert.equal(link.access.read(as(student(2))), false);
+  assert.equal(link.access.read(as(staff(5, "teacher"))), true);
 });

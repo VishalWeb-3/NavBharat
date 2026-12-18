@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { ClipboardList, FileText, CalendarCheck, Crown, Video, CornerDownRight } from "lucide-react";
 import { clusterNames, ranked } from "@/lib/assessment";
 import { classWindow } from "@/lib/class-time";
-import { getLiveClasses, getResults, getSessionRequest, getStudent, logout, requestSession, type LiveClass, type Result, type SessionRequest, type Student } from "@/lib/store";
+import { getLiveClasses, getResults, getSessionRequest, getStudent, joinClass, logout, requestSession, type LiveClass, type Result, type SessionRequest, type Student } from "@/lib/store";
 
 export default function Dashboard() {
   const router = useRouter();
@@ -15,6 +15,8 @@ export default function Dashboard() {
   const [session, setSession] = useState<SessionRequest | null>(null);
   const [classes, setClasses] = useState<LiveClass[]>([]);
   const [now, setNow] = useState(0);
+  const [joining, setJoining] = useState(0); // id of the class being opened
+  const [classError, setClassError] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [greet, setGreet] = useState("Welcome");
@@ -42,6 +44,18 @@ export default function Dashboard() {
       setError(err instanceof Error ? err.message : "Your request could not be sent. Please try again.");
     } finally {
       setSending(false);
+    }
+  };
+
+  const join = async (id: number) => {
+    setJoining(id);
+    setClassError("");
+    try {
+      window.location.assign(await joinClass(id));
+    } catch (err) {
+      setClassError(err instanceof Error ? err.message : "The class could not be opened. Please try again.");
+    } finally {
+      setJoining(0);
     }
   };
 
@@ -83,9 +97,9 @@ export default function Dashboard() {
                     </p>
                   </div>
                   {now >= classWindow(c.startsAt, c.minutes).opens ? (
-                    <Link href={`/classroom/${c.id}`} className="rounded-[4px] bg-yellow px-5 py-2.5 font-medium">
-                      Join Class
-                    </Link>
+                    <button onClick={() => join(c.id)} disabled={joining > 0} className="rounded-[4px] bg-yellow px-5 py-2.5 font-medium disabled:opacity-60">
+                      {joining === c.id ? "Opening…" : "Join Class"}
+                    </button>
                   ) : (
                     <span className="text-[14px] text-muted">Opens 10 minutes before</span>
                   )}
@@ -95,6 +109,8 @@ export default function Dashboard() {
           ) : (
             <p className="mt-4 text-muted">No classes scheduled right now.</p>
           )}
+          {classError && <p role="alert" className="mt-4 rounded-[4px] bg-pink px-4 py-3 text-[15px]">{classError}</p>}
+          <p className="mt-4 text-[14px] text-muted">Classes open in Google Meet. Join with your full name, so the teacher knows who to let in.</p>
         </section>
       )}
 
