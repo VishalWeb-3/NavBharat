@@ -4,7 +4,7 @@ import { isHuman, readFields, text } from "@/lib/request";
 import { studentClasses } from "@/lib/students";
 
 // Student sign-up. Payload's own create endpoint is closed to the public so every new account passes Turnstile here.
-// The browser logs in through /api/students/login afterwards.
+// The browser logs in through /api/student/students/login afterwards.
 export async function POST(request: Request) {
   const input = await readFields(request);
   if (input instanceof Response) return input;
