@@ -43,6 +43,10 @@ npm run build
 
 Locally, put the secrets in `.env.development` (gitignored; a plain `.env` would get bundled into the Worker). The public site key lives in `.env.production`, which is committed. Turnstile's test secret `1x0000000000000000000000000000000AA` always passes; without a site key the form uses the matching test key.
 
+### Domain
+
+`navbharatgurukul.com` and `www` are in `routes` in `wrangler.jsonc`; `www` redirects to the main address (`next.config.ts`). The domain must be active in the Cloudflare account, and listed in the Turnstile widget's hostnames or sign-up and enquiries stop working there.
+
 ### First-time setup
 
 `npx wrangler kv namespace create navbharat-photos`, then put its ID next to `PHOTOS` in `wrangler.jsonc`.

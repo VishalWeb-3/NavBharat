@@ -6,6 +6,12 @@
   "compatibility_date": "2026-12-08",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "build": { "command": "npx opennextjs-cloudflare build" },
+  // The domain must be active in this Cloudflare account before deploying. workers_dev keeps the old address working.
+  "routes": [
+    { "pattern": "navbharatgurukul.com", "custom_domain": true },
+    { "pattern": "www.navbharatgurukul.com", "custom_domain": true }
+  ],
+  "workers_dev": true,
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "ai": { "binding": "AI" },
   "images": { "binding": "IMAGES" },
