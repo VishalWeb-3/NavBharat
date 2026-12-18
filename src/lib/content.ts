@@ -58,12 +58,11 @@ export const plans = [
   },
   {
     name: "Premium",
-    // shortcut: no price or checkout until a payment provider is chosen.
-    price: "Coming soon",
-    period: "",
+    price: "₹1,499",
+    period: "one time",
     text: "Get the complete picture — detailed report, full roadmap and expert counselling.",
-    cta: "Ask About Premium",
-    href: "/contact",
+    cta: "Unlock Premium Report",
+    href: "/register",
     tone: "yellow" as Tone,
     benefits: ["Detailed downloadable PDF report", "In-depth career recommendations", "Complete educational roadmap", "Entrance exam & college guidance", "Personalised skill-development plan", "Optional 1-to-1 counselling session"],
   },

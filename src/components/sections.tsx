@@ -255,7 +255,7 @@ export async function ProgrammeCarousel() {
               title="Career Counselling"
               text="Discover your strengths and get a personalised career roadmap."
               image={img.studentLaptop}
-              tags={[["Careers", "pink"], ["Roadmaps", "yellow"]]}
+              tags={[["Careers", "pink"], ["AI-assisted", "yellow"]]}
               href="/career"
               className="h-full"
             />
@@ -392,7 +392,7 @@ export function CareerPlatform() {
       <div className="text-center">
         <SectionHead title="Discover the Right Career Path" note="Confused About Your Future?" noteSide="left" />
         <p data-reveal className="mx-auto mt-6 max-w-2xl text-[18px] text-muted md:text-[20px]">
-          A career discovery platform for students of Classes 8–12 — interactive assessments, honest insights and a personalised roadmap
+          An AI-assisted career discovery platform for students of Classes 8–12 — interactive assessments, honest insights and a personalised roadmap
           for every recommended career.
         </p>
         <div data-reveal className="mt-8 flex flex-wrap justify-center gap-2">

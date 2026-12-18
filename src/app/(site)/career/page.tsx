@@ -6,7 +6,7 @@ import { toneBg, type Tone } from "@/lib/content";
 
 export const metadata = {
   title: "Career Counselling",
-  description: "Career discovery for Classes 8–12: assessment, career recommendations, PDF report and personalised roadmap.",
+  description: "AI-assisted career discovery for Classes 8–12: assessment, career recommendations, PDF report and personalised roadmap.",
 };
 
 const steps: [typeof UserPlus, string, string, Tone][] = [
@@ -27,7 +27,7 @@ export default function Career() {
       <PageHero
         note="Confused About Your Future?"
         title="Discover the Right Career Path"
-        text="A career discovery platform for students of Classes 8–12. Understand your interests and strengths, and get a personalised roadmap."
+        text="An AI-assisted career discovery platform for students of Classes 8–12. Understand your interests and strengths, and get a personalised roadmap."
       >
         <Button href="/career/assessment">Start Your Career Assessment</Button>
         <Button href="/login" variant="dark">
