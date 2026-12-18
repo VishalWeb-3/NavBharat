@@ -6,12 +6,12 @@ import {
   MessageCircle, Phone, MapPin,
 } from "lucide-react";
 import {
-  img, people, careerFeatures, plans, toneBg,
+  img, careerFeatures, plans, toneBg,
   type Tone,
 } from "@/lib/content";
 import { articleDate, getArticles, getFacilities, getFaqs, getHighlights, getProgrammes, getSite, getTestimonials, lines, photoUrl } from "@/lib/site-data";
 import type { Article } from "@/payload-types";
-import { Asterisk, Avatars, Button, Flower, Logo, Note, SectionHead, Tag, container } from "./ui";
+import { Asterisk, Button, Flower, Logo, Note, SectionHead, Tag, container } from "./ui";
 import Carousel from "./Carousel";
 import EnquiryForm from "./EnquiryForm";
 
@@ -49,7 +49,6 @@ export async function Hero() {
             <svg viewBox="0 0 30 30" className="hidden size-7 -translate-y-2 sm:block" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden>
               <path d="M15 3v6M5 8l4 4M3 18h6" />
             </svg>
-            <Avatars count={4} />
             <span className="text-[16px] md:text-[20px]">Trusted by {site.families} families</span>
           </div>
         )}
@@ -78,7 +77,7 @@ export async function Hero() {
         <div className="grid gap-5">
           <div data-reveal className="relative flex min-h-[240px] flex-col justify-between rounded-[4px] bg-green p-6">
             <div className="flex items-center">
-              <Avatars count={3} size="size-16" extra={site.faculty ?? undefined} />
+              {site.faculty ? <p className="text-[56px] leading-none font-bold">{site.faculty}</p> : <GraduationCap className="size-12" strokeWidth={1.4} />}
               <svg viewBox="0 0 60 60" className="ml-auto size-12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden>
                 <path d="M50 6C46 30 30 44 10 48" />
                 <path d="M18 40l-8 8 10 3" />
@@ -92,7 +91,7 @@ export async function Hero() {
           </div>
         </div>
         <div data-reveal="scale" className="group relative min-h-[420px] overflow-hidden rounded-[4px]">
-          <img src={photoUrl(site.homePhoto, img.classroom)} alt="Students in a Nav Bharat Gurukul classroom" className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105" />
+          <img src={photoUrl(site.homePhoto, img.classroom)} alt="Students in a classroom" className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
           <p className="absolute right-6 bottom-6 left-6 text-[26px] leading-tight font-semibold text-white">Concept-based learning in small, focused batches.</p>
         </div>
@@ -142,10 +141,7 @@ export async function AboutStats() {
     <section className={`${container} grid gap-12 py-16 lg:grid-cols-[1fr_2fr]`}>
       <div className="lg:sticky lg:top-32 lg:self-start">
         {site.families && (
-          <>
-            <Avatars count={4} size="size-9" />
-            <p className="mt-2 text-[20px] font-medium">Join {site.families} learners</p>
-          </>
+          <p className="text-[20px] font-medium">Trusted by {site.families} families</p>
         )}
         <Note className="mt-10 ml-20 hidden lg:inline-flex" flip>
           About Nav Bharat Gurukul
@@ -259,7 +255,7 @@ export async function ProgrammeCarousel() {
               title="Career Counselling"
               text="Discover your strengths and get a personalised career roadmap."
               image={img.studentLaptop}
-              tags={[["Careers", "pink"], ["AI-assisted", "yellow"]]}
+              tags={[["Careers", "pink"], ["Roadmaps", "yellow"]]}
               href="/career"
               className="h-full"
             />
@@ -300,10 +296,10 @@ export async function WhyChoose() {
 /* ---------------- Career platform ---------------- */
 
 const clusters = [
-  { name: "Engineering & Tech", icon: Cpu, tone: "blue" as Tone, n: 18 },
-  { name: "Defence Services", icon: Shield, tone: "green" as Tone, n: 9 },
-  { name: "Medicine & Health", icon: HeartPulse, tone: "pink" as Tone, n: 14 },
-  { name: "Business & Commerce", icon: Briefcase, tone: "yellow" as Tone, n: 16 },
+  { name: "Engineering & Tech", icon: Cpu, tone: "blue" as Tone },
+  { name: "Defence Services", icon: Shield, tone: "green" as Tone },
+  { name: "Medicine & Health", icon: HeartPulse, tone: "pink" as Tone },
+  { name: "Business & Commerce", icon: Briefcase, tone: "yellow" as Tone },
 ];
 
 export function DashboardMock() {
@@ -327,13 +323,13 @@ export function DashboardMock() {
             ))}
           </nav>
           <div className="mt-auto flex items-center gap-2 pt-20 text-[14px] font-medium">
-            <img src={people[1]} alt="" loading="lazy" className="size-8 rounded-full object-cover" /> Aarav Sharma
+            <span className="grid size-8 place-items-center rounded-full bg-yellow">A</span> Example student
           </div>
         </aside>
         <div className="bg-cream p-5 md:p-7">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-[24px] font-semibold">Hi Aarav! Good Afternoon!</p>
+              <p className="text-[24px] font-semibold">Hi there! Good Afternoon!</p>
               <p className="text-[15px] text-muted">Let&apos;s discover your future today.</p>
             </div>
             <div className="hidden items-center gap-2 sm:flex">
@@ -353,7 +349,6 @@ export function DashboardMock() {
                   <c.icon className="size-5" />
                 </span>
                 <p className="mt-3 text-[15px] font-semibold">{c.name}</p>
-                <p className="mt-4 text-[13px] text-muted">{c.n} careers available</p>
               </div>
             ))}
           </div>
@@ -397,7 +392,7 @@ export function CareerPlatform() {
       <div className="text-center">
         <SectionHead title="Discover the Right Career Path" note="Confused About Your Future?" noteSide="left" />
         <p data-reveal className="mx-auto mt-6 max-w-2xl text-[18px] text-muted md:text-[20px]">
-          An AI-assisted career discovery platform for students of Classes 8–12 — interactive assessments, honest insights and a personalised roadmap
+          A career discovery platform for students of Classes 8–12 — interactive assessments, honest insights and a personalised roadmap
           for every recommended career.
         </p>
         <div data-reveal className="mt-8 flex flex-wrap justify-center gap-2">
@@ -558,8 +553,7 @@ export async function Faq() {
             <rect width="100%" height="100%" fill="url(#stripes)" />
           </svg>
           <div className="relative">
-            <Avatars count={3} size="size-9" />
-            <p className="mt-2 text-[24px] font-semibold">Still Have Questions?</p>
+            <p className="text-[24px] font-semibold">Still Have Questions?</p>
           </div>
           <a
             href={`https://wa.me/${site.whatsapp}`}
@@ -632,7 +626,7 @@ export async function EnquiryCta() {
         <Asterisk className="absolute bottom-10 left-[38%] size-12 text-green/40" />
         <div className="relative grid gap-10 lg:grid-cols-[1fr_1.3fr]">
           <div data-reveal>
-            {site.families && <Note>Join {site.families} others</Note>}
+            {site.families && <Note>Trusted by {site.families} families</Note>}
             <h2 className="mt-2 text-[40px] leading-[1.05] font-bold md:text-[56px]">Admissions Open for {site.admissionYear}</h2>
             <p className="mt-5 text-[18px] text-[#484848]">Take the next step towards a disciplined, focused and successful future. Send an enquiry and our team will call you back.</p>
             <div className="mt-8 space-y-3 text-[17px]">

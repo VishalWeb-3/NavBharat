@@ -16,6 +16,8 @@ export async function POST(request: Request) {
   if (!/^[6-9][0-9]{9}$/.test(mobile)) return Response.json({ error: "Enter a valid 10-digit mobile number." }, { status: 400 });
   if (password.length < 8) return Response.json({ error: "Use a password of at least 8 characters." }, { status: 400 });
   if (!studentClasses.includes(cls)) return Response.json({ error: "Choose your class." }, { status: 400 });
+  // Every account therefore has this consent; createdAt is when it was given.
+  if (read("consent") !== "yes") return Response.json({ error: "A parent or guardian must agree before you sign up." }, { status: 400 });
 
   try {
     if (!process.env.PAYLOAD_SECRET || !process.env.TURNSTILE_SECRET_KEY) {

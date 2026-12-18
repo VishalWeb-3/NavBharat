@@ -1,5 +1,5 @@
 // Fixed parts of the website. Everything staff can edit is in the database (website.ts, read through site-data.ts).
-// shortcut: stock Unsplash photos, shown until staff add real ones in /admin; the faces in `people` still need replacing here before launch.
+// shortcut: stock Unsplash photos, shown until staff add real ones in /admin.
 
 const u = (id: string, w = 900) => `https://images.unsplash.com/photo-${id}?w=${w}&q=75&auto=format&fit=crop`;
 
@@ -13,16 +13,6 @@ export const img = {
   classStudents: u("1571260899304-425eee4c7efc"),
   vr: u("1622979135225-d2ba269cf1ac"),
 };
-
-export const people = [
-  u("1507003211169-0a1dd7228f2d", 300),
-  u("1500648767791-00dcc994a43e", 300),
-  u("1494790108377-be9c29b29330", 300),
-  u("1438761681033-6461ffad8d80", 300),
-  u("1472099645785-5658abf4ff4e", 300),
-  u("1506794778202-cad84cf45f1d", 300),
-  u("1534528741775-53994a69daeb", 300),
-];
 
 export const nav = [
   { label: "Home", href: "/" },
@@ -68,11 +58,12 @@ export const plans = [
   },
   {
     name: "Premium",
-    price: "₹1,499",
-    period: "one time",
+    // shortcut: no price or checkout until a payment provider is chosen.
+    price: "Coming soon",
+    period: "",
     text: "Get the complete picture — detailed report, full roadmap and expert counselling.",
-    cta: "Unlock Premium Report",
-    href: "/register",
+    cta: "Ask About Premium",
+    href: "/contact",
     tone: "yellow" as Tone,
     benefits: ["Detailed downloadable PDF report", "In-depth career recommendations", "Complete educational roadmap", "Entrance exam & college guidance", "Personalised skill-development plan", "Optional 1-to-1 counselling session"],
   },

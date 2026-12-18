@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import { CheckCircle2, CornerDownRight } from "lucide-react";
 import { currentClasses, interestedClasses, programmes, residentialOptions } from "@/lib/enquiries";
 import { Field, inputCls } from "./ui";
@@ -113,6 +114,9 @@ export default function EnquiryForm({ full = false }: { full?: boolean }) {
       <div className="sm:col-span-2">
         <Turnstile key={attempt} />
       </div>
+      <p className="text-[14px] text-muted sm:col-span-2">
+        By submitting, you agree that the school may contact you about this enquiry. See our <Link href="/privacy" target="_blank" className="underline">Privacy Policy</Link>.
+      </p>
       {error && <p role="alert" className="text-sm text-red-700 sm:col-span-2">{error}</p>}
       <button disabled={submitting} className="mt-2 inline-flex items-center justify-center gap-2.5 rounded-[4px] bg-ink px-5 py-4 font-medium text-white transition hover:-translate-y-0.5 disabled:opacity-60 sm:col-span-2">
         <CornerDownRight className="size-4" /> {submitting ? "Submitting…" : "Submit Enquiry"}

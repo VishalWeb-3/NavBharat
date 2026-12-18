@@ -75,7 +75,7 @@ export default function Dashboard() {
           <Crown className="size-8" strokeWidth={1.5} />
           <p className="mt-6 text-[22px] font-semibold">Free Plan</p>
           <Link href="/career#plans" className="mt-1 inline-block underline">
-            Upgrade to Premium
+            See the plans
           </Link>
         </div>
       </div>

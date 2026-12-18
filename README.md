@@ -20,7 +20,7 @@ npm run build
 
 - **Admin panel:** `/admin` (Payload). The first account must use `ADMIN_EMAIL` and is always an Administrator; add Counsellors and Content Managers from **Users**.
   - Administrator: everything. Counsellor: read and update enquiries. Content Manager: the **Website** section only; no enquiries or student data.
-- **Website content:** saved changes show on the next page view. Photos go to Workers KV (`PHOTOS`, free up to 1 GB); each upload is shrunk to at most 1600px and re-saved as WebP, which also removes GPS location. Videos are YouTube links. Articles without a publish date are drafts. `migrations/0006` loaded the original placeholder content.
+- **Website content:** saved changes show on the next page view. Photos go to Workers KV (`PHOTOS`, free up to 1 GB); each upload is shrunk to at most 1600px and re-saved as WebP, which also removes GPS location. Videos are YouTube links. Articles without a publish date are drafts. `migrations/0006` loaded the original placeholder content. `migrations/0008` removes the invented testimonials and figures, unless staff have changed them.
 - **Students:** sign up at `/register` (Turnstile-checked, via `/api/register`) and log in at `/login` with mobile number + password. Assessment answers are sent to `/api/assessment-results`; the server scores them, so results can't be faked. Students see only their own data and can't open `/admin`; staff see all students and results there.
 - **Counselling requests:** the dashboard button posts to `/api/request-session` (one open request per student) and emails `ADMISSIONS_EMAIL`. Staff set status, date and remarks in `/admin`; the student sees the date, never the remarks.
 - **Admission enquiries:** the public form posts to `/api/enquire`, which checks Cloudflare Turnstile, saves to D1 with status `New enquiry`, then emails `ADMISSIONS_EMAIL` through Resend. A failed email is logged; the enquiry is still saved.
@@ -38,6 +38,7 @@ npm run build
 | `EMAIL_FROM` | Worker secret, optional | e.g. `Nav Bharat Gurukul <admissions@yourdomain>` once the domain is verified in Resend |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | `.env.production` (committed) | from Cloudflare → Turnstile (public) |
 | `NEXT_PUBLIC_GA_ID` | `.env.production` (committed) | Google Analytics 4 measurement ID (public); production builds only |
+| `NEXT_PUBLIC_SITE_URL` | `.env.production` (committed) | the school's own address, e.g. `https://example.in`. Until it is set, Google is told not to list the site and `/sitemap.xml` is empty |
 
 Locally, put the secrets in `.env.development` (gitignored; a plain `.env` would get bundled into the Worker). The public site key lives in `.env.production`, which is committed. Turnstile's test secret `1x0000000000000000000000000000000AA` always passes; without a site key the form uses the matching test key.
 

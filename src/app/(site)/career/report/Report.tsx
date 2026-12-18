@@ -46,7 +46,7 @@ export default function Report() {
 
       <div className="rounded-[10px] bg-yellow p-7 md:p-10">
         <p className="font-hand text-[24px]">Career Discovery Report</p>
-        <h1 className="mt-1 text-[36px] leading-tight font-bold md:text-[52px]">{student?.name ?? (isSample ? "Aarav Sharma" : "Student")}</h1>
+        <h1 className="mt-1 text-[36px] leading-tight font-bold md:text-[52px]">{student?.name ?? (isSample ? "Example Student" : "Student")}</h1>
         <p className="mt-2 text-[17px]">
           Class {res.cls} · {student?.school ?? "Nav Bharat Gurukul"} · {new Date(res.createdAt).toLocaleDateString("en-IN", { dateStyle: "long" })}
         </p>
@@ -119,9 +119,9 @@ export default function Report() {
         </ol>
         <div className="no-print absolute inset-x-0 bottom-0 flex flex-col items-center gap-3 bg-gradient-to-t from-white via-white/90 to-transparent pt-24 pb-7 text-center">
           <Lock className="size-6" />
-          <p className="max-w-md font-medium">Unlock the full roadmap, college & entrance exam guidance, skill plan and a 1-to-1 counselling session.</p>
-          <Link href="/register" className="inline-flex items-center gap-2 rounded-[4px] bg-yellow px-5 py-3 font-medium">
-            <CornerDownRight className="size-4" /> Unlock Premium · ₹1,499
+          <p className="max-w-md font-medium">The full roadmap is coming soon with Premium. Until then, you can request a counselling session from your dashboard.</p>
+          <Link href="/career/dashboard" className="inline-flex items-center gap-2 rounded-[4px] bg-yellow px-5 py-3 font-medium">
+            <CornerDownRight className="size-4" /> Request Counselling
           </Link>
         </div>
       </section>

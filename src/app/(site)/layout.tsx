@@ -13,6 +13,7 @@ export const dynamic = "force-dynamic";
 const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"] });
 const hand = Just_Me_Again_Down_Here({ variable: "--font-hand", subsets: ["latin"], weight: "400" });
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL;
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID; // only in .env.production, so local visits are not counted
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -20,8 +21,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { default: seoTitle, template: "%s | Nav Bharat Gurukul" },
     description: seoDescription,
-    // shortcut: draft for design review with placeholder content — remove before the real launch.
-    robots: { index: false, follow: false },
+    // Google may list the site only once NEXT_PUBLIC_SITE_URL (the school's own address) is set in .env.production.
+    ...(SITE_URL ? { metadataBase: new URL(SITE_URL), openGraph: { siteName: "Nav Bharat Gurukul", type: "website", locale: "en_IN" } } : { robots: { index: false, follow: false } }),
   };
 }
 
