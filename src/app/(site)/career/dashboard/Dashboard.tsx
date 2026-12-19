@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ClipboardList, FileText, Crown, Video, CornerDownRight } from "lucide-react";
+import { ClipboardList, FileText, Crown, Video, CornerDownRight, LogOut } from "lucide-react";
 import { clusterNames, ranked } from "@/lib/assessment";
 import { getResults, getSessionRequest, getStudent, logout, requestSession, type Result, type SessionRequest, type Student } from "@/lib/store";
 import { inputCls } from "@/components/ui";
@@ -63,15 +63,17 @@ export default function Dashboard() {
             Hi {student.name.split(" ")[0]}! {greet}!
           </h1>
           <p className="text-muted">
-            Class {student.cls} · {student.school} ·{" "}
-            <button onClick={() => logout().then(() => router.push("/login"))} className="underline">
-              Log out
-            </button>
+            Class {student.cls} · {student.school}
           </p>
         </div>
-        <Link href="/career/assessment" className="inline-flex items-center gap-2 rounded-[4px] bg-yellow px-5 py-3.5 font-medium">
-          <CornerDownRight className="size-4" /> {results.length ? "Retake Assessment" : "Start Assessment"}
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <Link href="/career/assessment" className="inline-flex items-center gap-2 rounded-[4px] bg-yellow px-5 py-3.5 font-medium">
+            <CornerDownRight className="size-4" /> {results.length ? "Retake Assessment" : "Start Assessment"}
+          </Link>
+          <button onClick={() => logout().then(() => router.push("/login"))} className="inline-flex items-center gap-2 rounded-[4px] border border-line bg-white px-5 py-3.5 font-medium transition hover:border-ink">
+            <LogOut className="size-4" /> Log Out
+          </button>
+        </div>
       </div>
 
       <section className="mt-10 rounded-[10px] bg-cream p-6 md:p-8">

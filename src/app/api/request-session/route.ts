@@ -4,6 +4,7 @@ import { getPayload } from "payload";
 import { openStatuses } from "@/lib/counselling";
 import { notifyAdmissions } from "@/lib/notify";
 import { readFields, text } from "@/lib/request";
+import { studentHeaders } from "@/lib/student-login";
 
 // A logged-in student asks for a 1-to-1 mentor session. Who they are comes from the login cookie, only the message from the form.
 export async function POST(request: Request) {
@@ -13,7 +14,7 @@ export async function POST(request: Request) {
   if (message.length > 500) return Response.json({ error: "Keep your message under 500 characters." }, { status: 400 });
   try {
     const payload = await getPayload({ config });
-    const { user } = await payload.auth({ headers: request.headers });
+    const { user } = await payload.auth({ headers: studentHeaders(request.headers) });
     if (user?.collection !== "students") return Response.json({ error: "Log in to request a session." }, { status: 401 });
 
     const open = await payload.count({

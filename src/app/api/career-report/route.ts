@@ -6,6 +6,7 @@ import { AI_MODEL, aiInput, readAnalysis, type Analysis } from "@/lib/analysis";
 import { recommend, type Answers, type Cluster } from "@/lib/assessment";
 import { buildReport } from "@/lib/report";
 import { readFields } from "@/lib/request";
+import { studentHeaders } from "@/lib/student-login";
 
 const AI_PER_DAY = 3; // per student, so one account can't use up the school's free daily allowance
 
@@ -15,7 +16,7 @@ export async function POST(request: Request) {
   if (input instanceof Response) return input;
   try {
     const payload = await getPayload({ config });
-    const { user } = await payload.auth({ headers: request.headers });
+    const { user } = await payload.auth({ headers: studentHeaders(request.headers) });
     if (user?.collection !== "students") return Response.json({ error: "Log in to see your report." }, { status: 401 });
 
     const mine = { student: { equals: user.id } };
