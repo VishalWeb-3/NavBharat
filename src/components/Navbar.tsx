@@ -24,7 +24,7 @@ export default function Navbar({ nav }: { nav: NavItem[] }) {
 
   return (
     <header className={`fixed inset-x-0 top-0 z-50 border-b bg-white/95 backdrop-blur transition-colors ${scrolled ? "border-line" : "border-transparent"}`}>
-      <div className="mx-auto flex h-[76px] max-w-[1400px] items-center justify-between gap-4 px-5">
+      <div className="mx-auto flex h-[76px] max-w-[1520px] items-center justify-between gap-4 px-5">
         <Logo />
 
         <nav className="hidden items-center gap-1 min-[1360px]:flex" aria-label="Main">
@@ -64,7 +64,8 @@ export default function Navbar({ nav }: { nav: NavItem[] }) {
           <Link href="/login" aria-label="Student login or dashboard" title="Student login or dashboard" className="hidden size-11 shrink-0 place-items-center rounded-full bg-[#f4f4f4] transition hover:bg-line sm:grid">
             <UserRound className="size-5" />
           </Link>
-          <Link href="/career" className="hidden rounded-[4px] bg-yellow px-4 py-3 text-[14px] font-medium whitespace-nowrap transition hover:-translate-y-0.5 md:block">
+          {/* Hidden from 1360 to 1520px, where it doesn't fit beside the full menu */}
+          <Link href="/career" className="hidden rounded-[4px] bg-yellow px-4 py-3 text-[14px] font-medium whitespace-nowrap transition hover:-translate-y-0.5 md:max-[1360px]:block min-[1520px]:block">
             Explore Your Career
           </Link>
           <Link href="/admissions" className="hidden rounded-[4px] bg-ink px-4 py-3 text-[14px] font-medium whitespace-nowrap text-white transition hover:-translate-y-0.5 sm:block">

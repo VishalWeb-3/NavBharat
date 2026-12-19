@@ -556,12 +556,12 @@ export async function Faq() {
             <p className="text-[24px] font-semibold">Still Have Questions?</p>
           </div>
           <a
-            href={`https://wa.me/${site.whatsapp}`}
-            target="_blank"
+            href={site.whatsapp ? `https://wa.me/${site.whatsapp}` : "/contact"}
+            target={site.whatsapp ? "_blank" : undefined}
             rel="noopener"
             className="relative inline-flex items-center gap-2 rounded-[4px] bg-ink px-5 py-3.5 font-medium text-white transition hover:-translate-y-0.5"
           >
-            <MessageCircle className="size-4" /> Chat on WhatsApp
+            <MessageCircle className="size-4" /> {site.whatsapp ? "Chat on WhatsApp" : "Contact Us"}
           </a>
         </div>
       </div>
@@ -630,12 +630,16 @@ export async function EnquiryCta() {
             <h2 className="mt-2 text-[40px] leading-[1.05] font-bold md:text-[56px]">Admissions Open for {site.admissionYear}</h2>
             <p className="mt-5 text-[18px] text-[#484848]">Take the next step towards a disciplined, focused and successful future. Send an enquiry and our team will call you back.</p>
             <div className="mt-8 space-y-3 text-[17px]">
-              <a href={`tel:${site.phone.replace(/\s/g, "")}`} className="flex items-center gap-3 font-medium hover:underline">
-                <Phone className="size-5" /> {site.phone}
-              </a>
-              <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener" className="flex items-center gap-3 font-medium hover:underline">
-                <MessageCircle className="size-5" /> WhatsApp us
-              </a>
+              {site.phone && (
+                <a href={`tel:${site.phone.replace(/\s/g, "")}`} className="flex items-center gap-3 font-medium hover:underline">
+                  <Phone className="size-5" /> {site.phone}
+                </a>
+              )}
+              {site.whatsapp && (
+                <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener" className="flex items-center gap-3 font-medium hover:underline">
+                  <MessageCircle className="size-5" /> WhatsApp us
+                </a>
+              )}
               <p className="flex items-center gap-3">
                 <MapPin className="size-5" /> {site.address}
               </p>
