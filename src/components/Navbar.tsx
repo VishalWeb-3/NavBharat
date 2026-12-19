@@ -27,13 +27,13 @@ export default function Navbar({ nav }: { nav: NavItem[] }) {
       <div className="mx-auto flex h-[76px] max-w-[1520px] items-center justify-between gap-4 px-5">
         <Logo />
 
-        <nav className="hidden items-center gap-1 min-[1360px]:flex" aria-label="Main">
+        <nav className="hidden items-center min-[1024px]:flex min-[1360px]:gap-1" aria-label="Main">
           {nav.map((item) =>
             item.children ? (
               <div key={item.label} className="group relative">
                 <Link
                   href={item.href}
-                  className={`flex items-center gap-1 rounded-full px-2.5 py-2 text-[15px] font-medium whitespace-nowrap transition hover:text-ink ${active(item.href) ? "text-ink" : "text-muted"}`}
+                  className={`flex items-center gap-1 rounded-full px-1.5 py-2 text-[14px] min-[1360px]:px-2.5 min-[1360px]:text-[15px] font-medium whitespace-nowrap transition hover:text-ink ${active(item.href) ? "text-ink" : "text-muted"}`}
                 >
                   {item.label}
                   <ChevronDown className="size-3.5 transition group-hover:rotate-180" />
@@ -52,7 +52,7 @@ export default function Navbar({ nav }: { nav: NavItem[] }) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`rounded-full px-2.5 py-2 text-[15px] font-medium whitespace-nowrap transition hover:text-ink ${active(item.href) ? "text-ink" : "text-muted"}`}
+                className={`rounded-full px-1.5 py-2 text-[14px] min-[1360px]:px-2.5 min-[1360px]:text-[15px] font-medium whitespace-nowrap transition hover:text-ink ${active(item.href) ? "text-ink" : "text-muted"}`}
               >
                 {item.label}
               </Link>
@@ -64,21 +64,21 @@ export default function Navbar({ nav }: { nav: NavItem[] }) {
           <Link href="/login" aria-label="Student login or dashboard" title="Student login or dashboard" className="hidden size-11 shrink-0 place-items-center rounded-full bg-[#f4f4f4] transition hover:bg-line sm:grid">
             <UserRound className="size-5" />
           </Link>
-          {/* Hidden from 1360 to 1520px, where it doesn't fit beside the full menu */}
-          <Link href="/career" className="hidden rounded-[4px] bg-yellow px-4 py-3 text-[14px] font-medium whitespace-nowrap transition hover:-translate-y-0.5 md:max-[1360px]:block min-[1520px]:block">
+          {/* These two buttons hide at the widths where they don't fit beside the full menu */}
+          <Link href="/career" className="hidden rounded-[4px] bg-yellow px-4 py-3 text-[14px] font-medium whitespace-nowrap transition hover:-translate-y-0.5 md:max-[1024px]:block min-[1520px]:block">
             Explore Your Career
           </Link>
-          <Link href="/admissions" className="hidden rounded-[4px] bg-ink px-4 py-3 text-[14px] font-medium whitespace-nowrap text-white transition hover:-translate-y-0.5 sm:block">
+          <Link href="/admissions" className="hidden rounded-[4px] bg-ink px-4 py-3 text-[14px] font-medium whitespace-nowrap text-white transition hover:-translate-y-0.5 sm:max-[1024px]:block min-[1180px]:block">
             Apply for Admission
           </Link>
-          <button onClick={() => setOpen(!open)} className="grid size-11 place-items-center min-[1360px]:hidden" aria-label="Toggle menu" aria-expanded={open}>
+          <button onClick={() => setOpen(!open)} className="grid size-11 place-items-center min-[1024px]:hidden" aria-label="Toggle menu" aria-expanded={open}>
             {open ? <X /> : <Menu />}
           </button>
         </div>
       </div>
 
       {open && (
-        <div onClick={(e) => (e.target as HTMLElement).closest("a") && setOpen(false)} className="max-h-[calc(100dvh-76px)] overflow-y-auto border-t border-line bg-white px-5 pb-6 min-[1360px]:hidden">
+        <div onClick={(e) => (e.target as HTMLElement).closest("a") && setOpen(false)} className="max-h-[calc(100dvh-76px)] overflow-y-auto border-t border-line bg-white px-5 pb-6 min-[1024px]:hidden">
           {nav.map((item) => (
             <div key={item.label} className="border-b border-line py-3">
               <Link href={item.href} className="text-[18px] font-medium">
