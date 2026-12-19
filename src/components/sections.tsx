@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- shortcut: plain <img> for remote stock photos; switch to next/image once real assets are in the CMS */
 import Link from "next/link";
 import {
-  Award, BookOpenCheck, Compass, GraduationCap, Rocket, Plus, CornerDownRight, LayoutDashboard, ClipboardList, FileText, Route,
+  Award, BookOpenCheck, ChevronsDown, Compass, GraduationCap, Rocket, Plus, CornerDownRight, LayoutDashboard, ClipboardList, FileText, Route,
   CalendarCheck, Search, Bell, Cpu, Shield, HeartPulse, Briefcase, School, FlaskConical, BedDouble, UtensilsCrossed, Trophy, Library,
   MessageCircle, Phone, MapPin,
 } from "lucide-react";
@@ -25,55 +25,102 @@ function Doodle({ children, className }: { children: React.ReactNode; className:
   );
 }
 
+/** Tricolour brush strokes with the 24-spoke Ashoka Chakra. */
+function Tricolour({ className }: { className: string }) {
+  return (
+    <svg viewBox="0 0 300 150" className={className} aria-hidden>
+      <path d="M4 108C70 40 170 8 300 16v34C190 34 90 62 4 108z" fill="#ff9933" opacity="0.45" />
+      <path d="M62 136C130 112 220 76 300 72v36C220 106 140 118 62 136z" fill="#2eb67d" opacity="0.45" />
+      <g transform="translate(176 66)" stroke="#1d4ed8" opacity="0.6" fill="none">
+        <circle r="23" strokeWidth="2.5" />
+        {Array.from({ length: 24 }, (_, i) => (
+          <path key={i} d="M0 0V-22" strokeWidth="1" transform={`rotate(${i * 15})`} />
+        ))}
+      </g>
+    </svg>
+  );
+}
+
+const heroFeatures = [
+  ["CBSE Academics", "blue", GraduationCap],
+  ["JEE Foundation", "yellow", Trophy],
+  ["NDA Foundation", "green", Shield],
+  ["Career Counselling", "pink", Compass],
+] as const;
+
 export async function Hero() {
   const site = await getSite();
   return (
-    <section className="relative overflow-hidden pt-[120px] md:pt-[140px]">
-      <div className="grid-bg grid-fade absolute inset-x-0 top-0 h-[700px]" />
-      <Doodle className="top-[160px] left-[6%]">
-        <GraduationCap className="size-10 text-green" strokeWidth={1.4} />
-      </Doodle>
-      <Doodle className="top-[150px] right-[8%]">
-        <Rocket className="size-10 text-blue" strokeWidth={1.4} />
-      </Doodle>
-      <Doodle className="top-[420px] left-[12%]">
-        <BookOpenCheck className="size-9 text-pink" strokeWidth={1.4} />
-      </Doodle>
-      <Doodle className="top-[400px] right-[6%]">
-        <Compass className="size-10 text-[#f59e0b]" strokeWidth={1.4} />
-      </Doodle>
+    <section className="relative overflow-hidden">
+      <div className="absolute inset-x-0 top-0 h-[700px] bg-gradient-to-b from-blue/25 to-transparent" />
+      <div className="grid-bg absolute inset-x-0 top-0 h-[700px] [mask-image:linear-gradient(#000,transparent)]" />
+      <Tricolour className="absolute top-[84px] -right-6 w-[190px] sm:w-[260px] lg:top-[96px] lg:right-0 lg:z-10 lg:w-[300px]" />
 
-      <div data-hero className="relative mx-auto max-w-5xl px-5 text-center">
-        {site.families && (
-          <div className="mx-auto flex w-fit items-center gap-3">
-            <svg viewBox="0 0 30 30" className="hidden size-7 -translate-y-2 sm:block" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden>
-              <path d="M15 3v6M5 8l4 4M3 18h6" />
-            </svg>
-            <span className="text-[16px] md:text-[20px]">Trusted by {site.families} families</span>
+      <div className={`${container} relative grid items-center gap-12 pt-[116px] lg:grid-cols-[1.6fr_1fr] lg:pt-[120px]`}>
+        <div data-hero className="relative z-10">
+          {site.families && <p className="text-[16px] md:text-[20px]">Trusted by {site.families} families</p>}
+          <h1 className="mt-4 text-[40px] leading-[1.08] font-bold sm:text-[60px] lg:text-[52px] xl:text-[66px]">
+            Building
+            <br />
+            <span className="relative isolate inline-block whitespace-nowrap">
+              <svg viewBox="0 0 400 80" preserveAspectRatio="none" className="absolute -inset-y-[2%] -right-[7%] -left-5 -z-10 h-[104%] w-[calc(107%+20px)]" fill="#ffde7b" aria-hidden>
+                <path d="M0 7L388 3l-7 10 17 6-11 12 13 11-15 10 8 12-13 12L0 76z" />
+              </svg>
+              Future Leaders
+            </span>
+            <br />
+            Through <br className="sm:hidden" />
+            Knowledge,
+            <br />
+            Discipline &amp; <br className="sm:hidden" />
+            Direction
+          </h1>
+          <div className="mt-5 h-1 w-20 rounded-full bg-[#ffb347]" />
+          <p className="mt-5 max-w-[51%] text-[16px] text-[#484848] sm:max-w-[50%] md:text-[20px] lg:max-w-xl">{site.intro}</p>
+          <ul className="mt-8 grid grid-cols-4 divide-x divide-line sm:max-w-xl">
+            {heroFeatures.map(([label, tone, Icon]) => (
+              <li key={label} className="flex flex-col items-center px-1 text-center text-[13px] leading-tight font-semibold sm:text-[15px]">
+                <span className={`mb-2 grid size-12 place-items-center rounded-[4px] sm:size-14 ${toneBg[tone]}`}>
+                  <Icon className="size-6 sm:size-7" strokeWidth={1.6} />
+                </span>
+                {label}
+              </li>
+            ))}
+          </ul>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <Button href="/admissions">Explore Admissions</Button>
+            <Button href="/career" variant="dark">
+              Start Career Discovery
+            </Button>
           </div>
-        )}
-        <h1 className="mt-6 text-[44px] leading-[1.04] font-bold sm:text-[60px] lg:text-[80px]">
-          Building Future Leaders
-          <br />
-          Through Knowledge,
-          <br />
-          <span className="sm:inline-flex sm:items-center sm:gap-3">
-            <Flower className="mr-2 inline size-9 align-[-0.12em] sm:mr-0 sm:size-14 lg:size-[68px]" color="#ffb347" />
-            Discipline &amp; Direction
-          </span>
-        </h1>
-        <p className="mx-auto mt-6 max-w-2xl text-[18px] text-[#484848] md:text-[20px]">
-          {site.intro}
-        </p>
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Button href="/admissions">Explore Admissions</Button>
-          <Button href="/career" variant="dark">
-            Start Career Discovery
-          </Button>
+        </div>
+        <div className="absolute top-[232px] right-0 w-[56%] max-w-[300px] lg:relative lg:top-0 lg:w-full lg:max-w-[440px] lg:justify-self-end">
+          <div className="absolute -bottom-4 -left-4 hidden h-2/3 w-full rounded-[4px] bg-yellow lg:block" />
+          <img src="/hero-students.webp" alt="Two students in school uniform looking ahead" width={768} height={1071} fetchPriority="high" className="hero-photo relative w-full lg:rounded-t-[220px] lg:rounded-b-[4px]" />
+          <Doodle className="top-[12%] -left-12">
+            <Rocket className="size-10 text-blue" strokeWidth={1.4} />
+          </Doodle>
+          <Doodle className="-right-6 bottom-[14%]">
+            <BookOpenCheck className="size-9 text-green" strokeWidth={1.4} />
+          </Doodle>
         </div>
       </div>
 
-      <div className={`${container} relative mt-16 grid gap-5 md:grid-cols-[1fr_1.1fr_1fr]`}>
+      <div className="relative mt-12 lg:mt-20">
+        <p data-reveal className="flex items-center justify-center gap-3 px-5 font-hand text-[26px] leading-none whitespace-nowrap before:h-0.5 before:w-8 before:bg-[#ffb347] after:h-0.5 after:w-8 after:bg-[#ffb347] md:text-[40px]">
+          Learn Today. Lead Tomorrow.
+        </p>
+        <img src={photoUrl(site.campusPhoto, img.campus)} alt="" className="h-[220px] w-full object-cover [mask-image:linear-gradient(transparent,#000_35%)] md:h-[38vw] md:max-h-[640px]" />
+        <svg viewBox="0 0 1440 90" preserveAspectRatio="none" className="absolute inset-x-0 -bottom-px h-12 w-full md:h-20" aria-hidden>
+          <path d="M0 20C300 90 520 70 720 50S1180 10 1440 50V88H0z" fill="#ffde7b" />
+          <path d="M0 38C300 102 520 84 720 64S1180 26 1440 66V90H0z" fill="#fff" />
+        </svg>
+        <a href="#highlights" aria-label="See more" className="absolute bottom-2 left-1/2 grid size-14 -translate-x-1/2 place-items-center rounded-full border border-line bg-white shadow-sm transition hover:translate-y-1 md:bottom-4">
+          <ChevronsDown className="size-6" />
+        </a>
+      </div>
+
+      <div id="highlights" className={`${container} relative mt-10 grid scroll-mt-24 gap-5 md:grid-cols-[1fr_1.1fr_1fr]`}>
         <div className="grid gap-5">
           <div data-reveal className="relative flex min-h-[240px] flex-col justify-between rounded-[4px] bg-green p-6">
             <div className="flex items-center">
@@ -90,16 +137,26 @@ export async function Hero() {
             <p className="text-[26px] leading-tight font-semibold">CBSE / NCERT Curriculum with Board Excellence</p>
           </div>
         </div>
-        <div data-reveal="scale" className="group relative min-h-[420px] overflow-hidden rounded-[4px]">
-          <img src={photoUrl(site.homePhoto, img.classroom)} alt="Students in a classroom" className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105" />
+        <div data-reveal="scale" className="group relative min-h-[420px] overflow-hidden rounded-[4px] border border-line">
+          <img src={photoUrl(site.homePhoto, img.iit)} alt={site.homePhoto ? "" : "Main building of IIT Roorkee"} className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
-          <p className="absolute right-6 bottom-6 left-6 text-[26px] leading-tight font-semibold text-white">Concept-based learning in small, focused batches.</p>
+          <p className="absolute right-6 bottom-6 left-6 text-[26px] leading-tight font-semibold text-white">Life at IITs</p>
         </div>
         <div data-reveal className="relative flex min-h-[420px] flex-col overflow-hidden rounded-[4px] bg-yellow p-6">
-          <p className="text-[26px] leading-tight font-semibold">Every student deserves discipline, direction and individual attention.</p>
-          <img src={photoUrl(site.studentPhoto, img.studentGirl)} alt="" className="mt-auto ml-auto h-[230px] w-[78%] translate-y-6 rounded-t-[200px] object-cover" />
+          <p className="text-[26px] leading-tight font-semibold">Life after NDA</p>
+          <img src={photoUrl(site.studentPhoto, img.ima)} alt={site.studentPhoto ? "" : "Cadets marching in front of the Indian Military Academy building, Dehradun"} className="-mx-6 mt-auto -mb-6 h-[330px] w-[calc(100%+3rem)] max-w-none rounded-t-[200px] object-cover" />
         </div>
       </div>
+      {(!site.homePhoto || !site.studentPhoto) && (
+        // The photos' licence requires this credit.
+        <p className={`${container} mt-3 text-right text-[12px] text-muted`}>
+          Photos, cropped:{" "}
+          {!site.homePhoto && <a href="https://commons.wikimedia.org/wiki/File:Main(Administrative)Building_IIT-Roorkee.JPG" target="_blank" rel="noopener" className="underline">IIT Roorkee by Sidbij</a>}
+          {!site.homePhoto && !site.studentPhoto && ", "}
+          {!site.studentPhoto && <a href="https://commons.wikimedia.org/wiki/File:Indian_Military_Academy.jpg" target="_blank" rel="noopener" className="underline">IMA Dehradun by Rishi nda</a>}
+          {" "}(<a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener" className="underline">CC BY-SA 4.0</a>)
+        </p>
+      )}
     </section>
   );
 }
@@ -556,12 +613,12 @@ export async function Faq() {
             <p className="text-[24px] font-semibold">Still Have Questions?</p>
           </div>
           <a
-            href={`https://wa.me/${site.whatsapp}`}
-            target="_blank"
+            href={site.whatsapp ? `https://wa.me/${site.whatsapp}` : "/contact"}
+            target={site.whatsapp ? "_blank" : undefined}
             rel="noopener"
             className="relative inline-flex items-center gap-2 rounded-[4px] bg-ink px-5 py-3.5 font-medium text-white transition hover:-translate-y-0.5"
           >
-            <MessageCircle className="size-4" /> Chat on WhatsApp
+            <MessageCircle className="size-4" /> {site.whatsapp ? "Chat on WhatsApp" : "Contact Us"}
           </a>
         </div>
       </div>
@@ -630,12 +687,16 @@ export async function EnquiryCta() {
             <h2 className="mt-2 text-[40px] leading-[1.05] font-bold md:text-[56px]">Admissions Open for {site.admissionYear}</h2>
             <p className="mt-5 text-[18px] text-[#484848]">Take the next step towards a disciplined, focused and successful future. Send an enquiry and our team will call you back.</p>
             <div className="mt-8 space-y-3 text-[17px]">
-              <a href={`tel:${site.phone.replace(/\s/g, "")}`} className="flex items-center gap-3 font-medium hover:underline">
-                <Phone className="size-5" /> {site.phone}
-              </a>
-              <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener" className="flex items-center gap-3 font-medium hover:underline">
-                <MessageCircle className="size-5" /> WhatsApp us
-              </a>
+              {site.phone && (
+                <a href={`tel:${site.phone.replace(/\s/g, "")}`} className="flex items-center gap-3 font-medium hover:underline">
+                  <Phone className="size-5" /> {site.phone}
+                </a>
+              )}
+              {site.whatsapp && (
+                <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener" className="flex items-center gap-3 font-medium hover:underline">
+                  <MessageCircle className="size-5" /> WhatsApp us
+                </a>
+              )}
               <p className="flex items-center gap-3">
                 <MapPin className="size-5" /> {site.address}
               </p>

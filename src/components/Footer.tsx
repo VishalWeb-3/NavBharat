@@ -22,12 +22,16 @@ export default async function Footer() {
         <div>
           <h2 className="text-[32px] font-bold">Get in Touch</h2>
           <div className="mt-6 space-y-3 text-[16px]">
-            <a href={`tel:${site.phone.replace(/\s/g, "")}`} className="flex items-center gap-3 hover:underline">
-              <Phone className="size-4" /> {site.phone}
-            </a>
-            <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener" className="flex items-center gap-3 hover:underline">
-              <MessageCircle className="size-4" /> WhatsApp Enquiry
-            </a>
+            {site.phone && (
+              <a href={`tel:${site.phone.replace(/\s/g, "")}`} className="flex items-center gap-3 hover:underline">
+                <Phone className="size-4" /> {site.phone}
+              </a>
+            )}
+            {site.whatsapp && (
+              <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener" className="flex items-center gap-3 hover:underline">
+                <MessageCircle className="size-4" /> WhatsApp Enquiry
+              </a>
+            )}
             <a href={`mailto:${site.email}`} className="flex items-center gap-3 hover:underline">
               <Mail className="size-4" /> {site.email}
             </a>

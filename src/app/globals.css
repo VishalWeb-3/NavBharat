@@ -39,6 +39,14 @@ h4 {
   mask-image: radial-gradient(ellipse at center, transparent 25%, #000 75%);
 }
 
+/* On phones the hero photo fades into the page behind the headline */
+@media (width < 64rem) {
+  .hero-photo {
+    mask-image: linear-gradient(to right, transparent, #000 30%), linear-gradient(transparent, #000 15% 80%, transparent);
+    mask-composite: intersect;
+  }
+}
+
 /* Checkered progress bars in the stats section */
 .checker {
   background-image: conic-gradient(

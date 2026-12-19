@@ -984,8 +984,14 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
  */
 export interface SiteSetting {
   id: number;
-  phone: string;
-  whatsapp: string;
+  /**
+   * Leave empty to hide it on the website.
+   */
+  phone?: string | null;
+  /**
+   * Leave empty to hide it on the website.
+   */
+  whatsapp?: string | null;
   email: string;
   /**
    * Also used for the map on the Contact page.

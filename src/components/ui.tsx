@@ -92,15 +92,12 @@ export function Asterisk({ className = "size-12" }: { className?: string }) {
   );
 }
 
-export function Logo({ light = false }: { light?: boolean }) {
+export function Logo() {
   return (
     <Link href="/" className="flex shrink-0 items-center gap-2 whitespace-nowrap" aria-label="Nav Bharat Gurukul home">
-      <svg viewBox="0 0 32 32" className="size-8" aria-hidden>
-        <path d="M2 6l13 5v17L2 23z" fill="#36c5f0" />
-        <path d="M30 6l-13 5v17l13-5z" fill="#ffb347" />
-        <circle cx="16" cy="5" r="3" fill={light ? "#fff" : "#121212"} />
-      </svg>
-      <span className={`flex flex-col text-[17px] font-semibold leading-[1.05] tracking-tight ${light ? "text-white" : ""}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- already sized and compressed */}
+      <img src="/logo.webp" alt="" width={56} height={56} className="size-14" />
+      <span className="flex flex-col text-[17px] font-semibold leading-[1.05] tracking-tight">
         Nav Bharat
         <span className="text-muted">Gurukul</span>
       </span>

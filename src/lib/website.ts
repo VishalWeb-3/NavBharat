@@ -1,5 +1,5 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { APIError, type CollectionBeforeOperationHook, type CollectionConfig, type CollectionSlug, type Field, type GlobalConfig, type PayloadRequest, type Where } from "payload";
+import { APIError, type CollectionBeforeOperationHook, type CollectionConfig, type CollectionSlug, type Field, type FieldHook, type GlobalConfig, type PayloadRequest, type Where } from "payload";
 import { hasRole } from "./users.ts";
 
 // Everything staff can edit on the public website. Pages read it through site-data.ts.
@@ -202,6 +202,9 @@ const pages: CollectionConfig = {
 
 const photoSetting = (name: string, label: string): Field => ({ name, label, type: "upload", relationTo: "media", admin: { description: "Empty shows a stock photo." } });
 
+// The database columns don't allow null, which is what clearing a field can send.
+const emptyText: FieldHook = ({ value }) => value ?? "";
+
 export const siteSettings: GlobalConfig = {
   slug: "site-settings",
   label: "Site details",
@@ -214,13 +217,14 @@ export const siteSettings: GlobalConfig = {
         {
           label: "Contact",
           fields: [
-            { name: "phone", type: "text", required: true },
+            { name: "phone", type: "text", hooks: { beforeChange: [emptyText] }, admin: { description: "Leave empty to hide it on the website." } },
             {
               name: "whatsapp",
               type: "text",
               label: "WhatsApp number",
-              required: true,
-              validate: (value: unknown) => /^[1-9]\d{9,14}$/.test(String(value ?? "")) || "Digits only, with the country code, e.g. 919812345678.",
+              hooks: { beforeChange: [emptyText] },
+              admin: { description: "Leave empty to hide it on the website." },
+              validate: (value: unknown) => !value || /^[1-9]\d{9,14}$/.test(String(value ?? "")) || "Digits only, with the country code, e.g. 919812345678.",
             },
             { name: "email", type: "email", required: true },
             { name: "address", type: "text", required: true, admin: { description: "Also used for the map on the Contact page." } },
@@ -246,8 +250,8 @@ export const siteSettings: GlobalConfig = {
                 stockPhoto,
               ],
             },
-            photoSetting("homePhoto", "Main photo"),
-            photoSetting("studentPhoto", "Student photo"),
+            photoSetting("homePhoto", "Life at IITs photo"),
+            photoSetting("studentPhoto", "Life after NDA photo"),
           ],
         },
         {
