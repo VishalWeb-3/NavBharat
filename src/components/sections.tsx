@@ -137,16 +137,26 @@ export async function Hero() {
             <p className="text-[26px] leading-tight font-semibold">CBSE / NCERT Curriculum with Board Excellence</p>
           </div>
         </div>
-        <div data-reveal="scale" className="group relative min-h-[420px] overflow-hidden rounded-[4px]">
-          <img src={photoUrl(site.homePhoto, img.classroom)} alt="Students in a classroom" className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105" />
+        <div data-reveal="scale" className="group relative min-h-[420px] overflow-hidden rounded-[4px] border border-line">
+          <img src={photoUrl(site.homePhoto, img.iit)} alt={site.homePhoto ? "" : "Main building of IIT Roorkee"} className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
-          <p className="absolute right-6 bottom-6 left-6 text-[26px] leading-tight font-semibold text-white">Concept-based learning in small, focused batches.</p>
+          <p className="absolute right-6 bottom-6 left-6 text-[26px] leading-tight font-semibold text-white">Life at IITs</p>
         </div>
         <div data-reveal className="relative flex min-h-[420px] flex-col overflow-hidden rounded-[4px] bg-yellow p-6">
-          <p className="text-[26px] leading-tight font-semibold">Every student deserves discipline, direction and individual attention.</p>
-          <img src={photoUrl(site.studentPhoto, img.studentGirl)} alt="" className="mt-auto ml-auto h-[230px] w-[78%] translate-y-6 rounded-t-[200px] object-cover" />
+          <p className="text-[26px] leading-tight font-semibold">Life after NDA</p>
+          <img src={photoUrl(site.studentPhoto, img.ima)} alt={site.studentPhoto ? "" : "Cadets marching in front of the Indian Military Academy building, Dehradun"} className="-mx-6 mt-auto -mb-6 h-[330px] w-[calc(100%+3rem)] max-w-none rounded-t-[200px] object-cover" />
         </div>
       </div>
+      {(!site.homePhoto || !site.studentPhoto) && (
+        // The photos' licence requires this credit.
+        <p className={`${container} mt-3 text-right text-[12px] text-muted`}>
+          Photos, cropped:{" "}
+          {!site.homePhoto && <a href="https://commons.wikimedia.org/wiki/File:Main(Administrative)Building_IIT-Roorkee.JPG" target="_blank" rel="noopener" className="underline">IIT Roorkee by Sidbij</a>}
+          {!site.homePhoto && !site.studentPhoto && ", "}
+          {!site.studentPhoto && <a href="https://commons.wikimedia.org/wiki/File:Indian_Military_Academy.jpg" target="_blank" rel="noopener" className="underline">IMA Dehradun by Rishi nda</a>}
+          {" "}(<a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener" className="underline">CC BY-SA 4.0</a>)
+        </p>
+      )}
     </section>
   );
 }

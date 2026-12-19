@@ -250,8 +250,8 @@ export const siteSettings: GlobalConfig = {
                 stockPhoto,
               ],
             },
-            photoSetting("homePhoto", "Main photo"),
-            photoSetting("studentPhoto", "Student photo"),
+            photoSetting("homePhoto", "Life at IITs photo"),
+            photoSetting("studentPhoto", "Life after NDA photo"),
           ],
         },
         {

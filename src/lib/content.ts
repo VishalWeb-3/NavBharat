@@ -4,12 +4,12 @@
 const u = (id: string, w = 900) => `https://images.unsplash.com/photo-${id}?w=${w}&q=75&auto=format&fit=crop`;
 
 export const img = {
-  classroom: u("1524178232363-1fb2b075b655"),
+  iit: "/iit-roorkee.webp",
+  ima: "/ima-dehradun.webp",
   lab: u("1532094349884-543bc11b234d"),
   campus: u("1562774053-701939374585", 1400),
   track: u("1461896836934-ffe607ba8211"),
   studentLaptop: u("1513258496099-48168024aec0"),
-  studentGirl: u("1596495578065-6e0763fa1178"),
   classStudents: u("1571260899304-425eee4c7efc"),
   vr: u("1622979135225-d2ba269cf1ac"),
 };
