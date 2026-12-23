@@ -177,6 +177,7 @@ export interface Enquiry {
   student: string;
   parent: string;
   mobile: string;
+  email?: string | null;
   current: 'Class 7' | 'Class 8' | 'Class 9' | 'Class 10' | 'Class 11' | 'Class 12';
   interested: 'Class IX' | 'Class XI (Science)';
   programme:
@@ -445,7 +446,7 @@ export interface Article {
    */
   slug: string;
   /**
-   * Empty keeps it as a draft. A future date publishes it then.
+   * Empty keeps it as a draft. A future date publishes it within 6 hours of that time.
    */
   publishedAt?: string | null;
   title: string;
@@ -701,6 +702,7 @@ export interface EnquiriesSelect<T extends boolean = true> {
   student?: T;
   parent?: T;
   mobile?: T;
+  email?: T;
   current?: T;
   interested?: T;
   programme?: T;

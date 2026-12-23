@@ -16,7 +16,8 @@ export default async function Page() {
           <p className="mt-2 text-muted">Log in to view your assessments, reports and roadmap.</p>
         </div>
         <div className="mt-8 rounded-[10px] border border-line bg-white p-6 shadow-sm md:p-8">
-          <AuthForm mode="login" />
+          {/* Reset links go by email, which works once EMAIL_FROM is set */}
+          <AuthForm mode="login" canReset={Boolean(process.env.EMAIL_FROM)} />
         </div>
       </div>
     </section>

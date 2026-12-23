@@ -68,4 +68,16 @@ export async function register(fields: Record<string, FormDataEntryValue>): Prom
   return login(String(fields.mobile), String(fields.password));
 }
 
+/** Asks for a password reset email. Throws with a message to show on failure. */
+export async function requestReset(fields: Record<string, FormDataEntryValue>) {
+  const res = await fetch("/api/forgot-password", { method: "POST", headers: json, body: JSON.stringify(fields) });
+  if (!res.ok) throw new Error(await errorOf(res));
+}
+
+/** Sets a new password with the token from the reset email, which also logs the student in. */
+export async function resetPassword(token: string, password: string) {
+  const res = await fetch("/api/student/students/reset-password", { method: "POST", headers: json, body: JSON.stringify({ token, password }) });
+  if (!res.ok) throw new Error(res.status === 403 ? "This link has expired or was already used. Ask for a new one." : await errorOf(res));
+}
+
 export const logout = () => fetch("/api/student/students/logout", { method: "POST" });

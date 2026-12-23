@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useRouter } from "next/navigation";
 import { ClipboardList, FileText, Crown, Video, CornerDownRight, LogOut } from "lucide-react";
 import { clusterNames, ranked } from "@/lib/assessment";
@@ -128,7 +128,7 @@ export default function Dashboard() {
             <p className="mt-1">Your full report is open</p>
           ) : (
             <Link href="/career#plans" className="mt-1 inline-block underline">
-              Upgrade to Premium
+              See Premium
             </Link>
           )}
         </div>
