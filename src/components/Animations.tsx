@@ -11,7 +11,7 @@ const q = <T extends Element = HTMLElement>(s: string) => gsap.utils.toArray<T>(
 
 /**
  * One place for every page animation. Markup opts in with data attributes:
- * data-hero (stagger children on load), data-reveal[=up|scale|left|right],
+ * data-hero (stagger children on load; in globals.css, so it doesn't wait for scripts), data-reveal[=up|scale|left|right],
  * data-count, data-bar, data-words, data-float, data-scrub-scale.
  */
 export default function Animations() {
@@ -20,14 +20,6 @@ export default function Animations() {
     () => {
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const ease = "power3.out";
-
-      q("[data-hero]").forEach((el) =>
-        gsap.fromTo(
-          el.children,
-          { opacity: 0, y: 60, filter: "blur(8px)" },
-          { opacity: 1, y: 0, filter: "blur(0px)", duration: 1, stagger: 0.12, ease, delay: 0.1 },
-        ),
-      );
 
       const from = {
         up: { y: 50 },

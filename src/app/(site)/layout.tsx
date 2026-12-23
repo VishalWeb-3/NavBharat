@@ -11,7 +11,7 @@ import { getProgrammes, getSite } from "@/lib/site-data";
 export const dynamic = "force-dynamic";
 
 const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"] });
-const hand = Just_Me_Again_Down_Here({ variable: "--font-hand", subsets: ["latin"], weight: "400" });
+const hand = Just_Me_Again_Down_Here({ variable: "--font-hand", subsets: ["latin"], weight: "400", preload: false });
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL;
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID; // only in .env.production, so local visits are not counted
@@ -45,9 +45,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <Footer />
         {GA_ID && (
           <>
-            <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} />
+            <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="lazyOnload" />
             {/* Visitors are mostly minors: Google's ad features stay off. */}
-            <Script id="ga">
+            <Script id="ga" strategy="lazyOnload">
               {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA_ID}',{allow_google_signals:false,allow_ad_personalization_signals:false})`}
             </Script>
           </>

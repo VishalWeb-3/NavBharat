@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { CornerDownRight } from "lucide-react";
 import { toneBg, type Tone } from "@/lib/content";
 
@@ -132,3 +132,13 @@ export function Field({ label, children }: { label: string; children: React.Reac
 }
 export const inputCls =
   "min-h-[50px] w-full rounded-[6px] border border-line bg-white px-4 py-3 text-[16px] font-normal outline-none transition focus:border-ink focus:ring-2 focus:ring-yellow";
+
+/** The message shows once a wrong number has been typed, and stays: the browser's own bubble can vanish while the page scrolls. */
+export function MobileField(props: { placeholder?: string }) {
+  return (
+    <Field label="Mobile number *">
+      <input required name="mobile" type="tel" autoComplete="tel-national" pattern="[6-9][0-9]{9}" title="10-digit Indian mobile number" className={`peer ${inputCls} user-invalid:border-red-700`} {...props} />
+      <span className="hidden text-[14px] font-normal text-red-700 peer-user-invalid:block">Enter a 10-digit mobile number starting with 6, 7, 8 or 9, without +91 or spaces.</span>
+    </Field>
+  );
+}

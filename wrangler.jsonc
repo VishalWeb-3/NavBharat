@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "navbharat",
   "account_id": "0d6fcfde46680d7276d1f7b5ec6d2267",
-  "main": ".open-next/worker.js",
+  "main": "src/worker.ts",
   "compatibility_date": "2026-12-08",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "build": { "command": "npx opennextjs-cloudflare build" },
@@ -27,5 +27,7 @@
   ],
   "kv_namespaces": [{ "binding": "PHOTOS", "id": "c0dd45411f7c42de9615c949f4459bdf" }],
   "observability": { "enabled": true },
+  // Saved pages are kept per version, because each deploy replaces the scripts they load.
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
   "previews": {}
 }

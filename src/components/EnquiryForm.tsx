@@ -1,11 +1,17 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { CheckCircle2, CornerDownRight } from "lucide-react";
 import { currentClasses, interestedClasses, programmes, residentialOptions } from "@/lib/enquiries";
-import { Field, inputCls } from "./ui";
+import { Field, MobileField, inputCls } from "./ui";
 import Turnstile from "./Turnstile";
+
+// The form is much taller than this message, so without scrolling the visitor would be left below it.
+function showThanks(el: HTMLElement | null) {
+  el?.focus({ preventScroll: true });
+  el?.scrollIntoView({ block: "center" });
+}
 
 export default function EnquiryForm({ full = false }: { full?: boolean }) {
   const [sent, setSent] = useState(false);
@@ -42,7 +48,7 @@ export default function EnquiryForm({ full = false }: { full?: boolean }) {
 
   if (sent)
     return (
-      <div className="flex flex-col items-center gap-3 py-12 text-center">
+      <div ref={showThanks} tabIndex={-1} role="status" className="flex flex-col items-center gap-3 py-12 text-center outline-none">
         <CheckCircle2 className="size-14 text-green" />
         <h3 className="text-[28px] font-semibold">Thank you!</h3>
         <p className="max-w-sm text-muted">Your enquiry has been received. Our admissions team will contact you within 24 hours.</p>
@@ -63,8 +69,9 @@ export default function EnquiryForm({ full = false }: { full?: boolean }) {
       <Field label="Parent / Guardian name *">
         <input required name="parent" className={inputCls} placeholder="Full name" />
       </Field>
-      <Field label="Mobile number *">
-        <input required name="mobile" type="tel" pattern="[6-9][0-9]{9}" title="10-digit Indian mobile number" className={inputCls} placeholder="10-digit mobile" />
+      <MobileField placeholder="10-digit mobile" />
+      <Field label="Email (optional)">
+        <input name="email" type="email" autoComplete="email" maxLength={200} className={inputCls} placeholder="name@example.com" />
       </Field>
       <Field label="Current class *">
         <select required name="current" className={inputCls} defaultValue="">
@@ -79,7 +86,7 @@ export default function EnquiryForm({ full = false }: { full?: boolean }) {
       <Field label="Interested class *">
         <select required name="interested" className={inputCls} defaultValue="">
           <option value="" disabled>
-            Select
+            Class IX or XI
           </option>
           {interestedClasses.map((c) => <option key={c}>{c}</option>)}
         </select>

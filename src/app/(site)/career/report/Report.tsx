@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Download, Lock, CornerDownRight } from "lucide-react";
 import { clusterNames, ranked, recommend } from "@/lib/assessment";
 import type { CareerReport, ReportCareer } from "@/lib/report";

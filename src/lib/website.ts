@@ -18,7 +18,7 @@ const stockPhoto: Field = {
 };
 
 // Real routes win over a page with the same address, so such a page could never be opened.
-const taken = ["about", "academics", "admin", "admissions", "api", "articles", "campus", "career", "contact", "exams", "gallery", "login", "register"];
+const taken = ["about", "academics", "admin", "admissions", "api", "articles", "campus", "career", "contact", "exams", "forgot-password", "gallery", "login", "register", "reset-password"];
 const slug = (reserved: string[] = []): Field => ({
   name: "slug",
   type: "text",
@@ -176,7 +176,7 @@ const articles: CollectionConfig = {
   admin: { ...admin, useAsTitle: "title", defaultColumns: ["title", "tag", "publishedAt"] },
   fields: [
     slug(),
-    { name: "publishedAt", type: "date", label: "Publish date", index: true, admin: { position: "sidebar", date: { pickerAppearance: "dayAndTime" }, description: "Empty keeps it as a draft. A future date publishes it then." } },
+    { name: "publishedAt", type: "date", label: "Publish date", index: true, admin: { position: "sidebar", date: { pickerAppearance: "dayAndTime" }, description: "Empty keeps it as a draft. A future date publishes it within 6 hours of that time." } },
     { name: "title", type: "text", required: true },
     { name: "tag", type: "select", required: true, options: ["Announcement", "Academics", "Career", "JEE", "NDA", "Events"] },
     { name: "summary", type: "textarea", admin: { description: "One or two sentences, shown by Google." } },

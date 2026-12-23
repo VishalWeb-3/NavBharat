@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Phone, MessageCircle, Mail, MapPin } from "lucide-react";
 import { getPages, getProgrammes, getSite } from "@/lib/site-data";
 import { container } from "./ui";

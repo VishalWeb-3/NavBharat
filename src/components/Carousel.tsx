@@ -15,7 +15,7 @@ export default function Carousel({ children, head }: { children: React.ReactNode
   const btn = "grid size-12 place-items-center rounded-full bg-white border border-line transition hover:bg-ink hover:text-white";
   return (
     <div>
-      <div className="mx-auto flex max-w-[1240px] items-end justify-between gap-6 px-5">
+      <div className="mx-auto flex max-w-[1240px] flex-wrap items-end justify-between gap-6 px-5">
         <div>{head}</div>
         <div className="flex shrink-0 gap-2">
           <button className={btn} onClick={() => go(-1)} aria-label="Previous">

@@ -5,7 +5,7 @@ import type { Media } from "@/payload-types";
 
 // Reads what staff edit in /admin (website.ts) with a visitor's access rights, so drafts never show.
 // Each read runs once per page view, however many sections ask for it.
-// shortcut: every view reads the database, add OpenNext's cache if traffic makes pages slow.
+// The Worker saves the finished pages (src/worker.ts), so most views never get here.
 
 export const getSite = cache(async () => (await getPayload({ config })).findGlobal({ slug: "site-settings", overrideAccess: false }));
 

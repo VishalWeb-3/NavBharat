@@ -1,15 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useRouter } from "next/navigation";
 import { CornerDownRight } from "lucide-react";
-import { Field, inputCls } from "./ui";
+import { Field, MobileField, inputCls } from "./ui";
+import PasswordField from "./PasswordField";
 import { login, register } from "@/lib/store";
 import Turnstile from "./Turnstile";
 
 // shortcut: password only; the OTP option returns once an SMS provider (MSG91 + DLT) is chosen.
-export default function AuthForm({ mode }: { mode: "login" | "register" }) {
+export default function AuthForm({ mode, canReset }: { mode: "login" | "register"; canReset?: boolean }) {
   const router = useRouter();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -67,12 +68,8 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
         </>
       )}
 
-      <Field label="Mobile number *">
-        <input required name="mobile" type="tel" autoComplete="tel-national" pattern="[6-9][0-9]{9}" title="10-digit Indian mobile number" className={inputCls} />
-      </Field>
-      <Field label="Password *">
-        <input required type="password" name="password" minLength={8} className={inputCls} autoComplete={mode === "login" ? "current-password" : "new-password"} />
-      </Field>
+      <MobileField />
+      <PasswordField label="Password *" autoComplete={mode === "login" ? "current-password" : "new-password"} />
       {mode === "register" && (
         <label className="flex items-start gap-3 text-[15px]">
           <input required type="checkbox" name="consent" value="yes" className="mt-1 size-4 shrink-0" />
@@ -111,7 +108,10 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
       )}
       {mode === "login" && (
         <p className="text-center text-[15px] text-muted">
-          Forgot your password? <Link href="/contact" className="font-medium text-ink underline">Contact the school</Link> to reset it.
+          Forgot your password?{" "}
+          <Link href={canReset ? "/forgot-password" : "/contact"} className="font-medium text-ink underline">
+            {canReset ? "Reset it" : "Contact the school to reset it"}
+          </Link>
         </p>
       )}
       <p className="text-center text-[15px] text-muted">

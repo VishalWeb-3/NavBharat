@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- shortcut: plain <img> for remote stock photos; switch to next/image once real assets are in the CMS */
-import Link from "next/link";
+import Link from "@/components/Link";
 import {
   Award, BookOpenCheck, ChevronsDown, Compass, GraduationCap, Rocket, Plus, CornerDownRight, LayoutDashboard, ClipboardList, FileText, Route,
   CalendarCheck, Search, Bell, Cpu, Shield, HeartPulse, Briefcase, School, FlaskConical, BedDouble, UtensilsCrossed, Trophy, Library,
@@ -110,7 +110,7 @@ export async function Hero() {
         <p data-reveal className="flex items-center justify-center gap-3 px-5 font-hand text-[26px] leading-none whitespace-nowrap before:h-0.5 before:w-8 before:bg-[#ffb347] after:h-0.5 after:w-8 after:bg-[#ffb347] md:text-[40px]">
           Learn Today. Lead Tomorrow.
         </p>
-        <img src={photoUrl(site.campusPhoto, img.campus)} alt="" className="h-[220px] w-full object-cover [mask-image:linear-gradient(transparent,#000_35%)] md:h-[38vw] md:max-h-[640px]" />
+        <img src={photoUrl(site.campusPhoto, img.campus)} alt="" loading="lazy" className="h-[220px] w-full object-cover [mask-image:linear-gradient(transparent,#000_35%)] md:h-[38vw] md:max-h-[640px]" />
         <svg viewBox="0 0 1440 90" preserveAspectRatio="none" className="absolute inset-x-0 -bottom-px h-12 w-full md:h-20" aria-hidden>
           <path d="M0 20C300 90 520 70 720 50S1180 10 1440 50V88H0z" fill="#ffde7b" />
           <path d="M0 38C300 102 520 84 720 64S1180 26 1440 66V90H0z" fill="#fff" />
@@ -138,13 +138,13 @@ export async function Hero() {
           </div>
         </div>
         <div data-reveal="scale" className="group relative min-h-[420px] overflow-hidden rounded-[4px] border border-line">
-          <img src={photoUrl(site.homePhoto, img.iit)} alt={site.homePhoto ? "" : "Main building of IIT Roorkee"} className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105" />
+          <img src={photoUrl(site.homePhoto, img.iit)} alt={site.homePhoto ? "" : "Main building of IIT Roorkee"} loading="lazy" className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
           <p className="absolute right-6 bottom-6 left-6 text-[26px] leading-tight font-semibold text-white">Life at IITs</p>
         </div>
         <div data-reveal className="relative flex min-h-[420px] flex-col overflow-hidden rounded-[4px] bg-yellow p-6">
           <p className="text-[26px] leading-tight font-semibold">Life after NDA</p>
-          <img src={photoUrl(site.studentPhoto, img.ima)} alt={site.studentPhoto ? "" : "Cadets marching in front of the Indian Military Academy building, Dehradun"} className="-mx-6 mt-auto -mb-6 h-[330px] w-[calc(100%+3rem)] max-w-none rounded-t-[200px] object-cover" />
+          <img src={photoUrl(site.studentPhoto, img.ima)} alt={site.studentPhoto ? "" : "Cadets marching in front of the Indian Military Academy building, Dehradun"} loading="lazy" className="-mx-6 mt-auto -mb-6 h-[330px] w-[calc(100%+3rem)] max-w-none rounded-t-[200px] object-cover" />
         </div>
       </div>
       {(!site.homePhoto || !site.studentPhoto) && (
@@ -294,7 +294,7 @@ export async function ProgrammeCarousel() {
         <Carousel
           head={
             <div data-reveal className="flex items-end gap-4">
-              <h2 className="text-[40px] leading-none font-bold md:text-[64px]">Our Programmes</h2>
+              <h2 className="text-[34px] leading-none font-bold sm:text-[40px] md:text-[64px]">Our Programmes</h2>
               <Note className="hidden -translate-y-8 md:inline-flex" flip>
                 Find Your Path
               </Note>

@@ -13,6 +13,7 @@ import { results } from "./lib/results.ts";
 import { counsellingRequests } from "./lib/counselling.ts";
 import { kvStorage } from "./lib/photo-storage.ts";
 import { siteSettings, websiteCollections } from "./lib/website.ts";
+import { CONTENT_VERSION } from "./lib/page-cache.ts";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 const realpath = (value: string) => (fs.existsSync(value) ? fs.realpathSync(value) : "");
@@ -22,6 +23,11 @@ const isProduction = process.env.NODE_ENV === "production";
 // The Payload CLI and `next dev` run outside the Worker, so they read the D1 binding through Wrangler.
 const cloudflare = isCLI || !isProduction ? await getCloudflareContextFromWrangler() : await getCloudflareContext({ async: true });
 
+// Saving website content retires the saved pages. A failure only delays the change on the site, so it never blocks the save.
+const retirePages = async () => {
+  await cloudflare.env.PHOTOS.put(CONTENT_VERSION, String(Date.now())).catch((error: unknown) => console.error("Saved pages not retired", error));
+};
+
 export default buildConfig({
   secret: process.env.PAYLOAD_SECRET || "",
   admin: { user: users.slug, importMap: { baseDir: path.resolve(dirname) }, meta: { titleSuffix: " · Nav Bharat Gurukul" } },
@@ -29,8 +35,8 @@ export default buildConfig({
   auth: { passwordHashIterations: 100000 },
   graphQL: { disable: true },
   typescript: { outputFile: path.resolve(dirname, "payload-types.ts") },
-  collections: [enquiries, students, results, counsellingRequests, ...websiteCollections, users],
-  globals: [siteSettings],
+  collections: [enquiries, students, results, counsellingRequests, ...websiteCollections.map((c) => ({ ...c, hooks: { ...c.hooks, afterChange: [retirePages], afterDelete: [retirePages] } })), users],
+  globals: [{ ...siteSettings, hooks: { afterChange: [retirePages] } }],
   // Links go to web addresses only: linking to a document or embedding one would need its own page-building code.
   editor: lexicalEditor({
     features: ({ defaultFeatures }) => [...defaultFeatures.filter((f) => !["relationship", "link"].includes(f.key)), LinkFeature({ enabledCollections: [] })],
